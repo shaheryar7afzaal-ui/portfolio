@@ -1,18 +1,25 @@
+import { Reveal } from './reveal'
+
 export function SectionHeading({
-  index,
-  title,
   kicker,
+  title,
+  description,
+  className,
 }: {
-  index: string
+  kicker: string
   title: string
-  kicker?: string
+  description?: string
+  className?: string
 }) {
   return (
-    <div className="mb-12 flex flex-col gap-3">
-      <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-        {index} {kicker}
-      </span>
-      <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">{title}</h2>
-    </div>
+    <Reveal className={className}>
+      <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">{kicker}</p>
+      <h2 className="mt-5 max-w-3xl text-balance text-4xl font-medium leading-[1.05] tracking-tight md:text-6xl">
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">{description}</p>
+      ) : null}
+    </Reveal>
   )
 }

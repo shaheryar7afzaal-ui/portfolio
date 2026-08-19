@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Shaheryar Afzaal — Biomedical & Software Engineer',
+  title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
   description:
     'Waterloo Biomedical Engineer building healthcare software, AI systems, and full-stack applications. Portfolio, experience, and selected projects.',
   generator: 'v0.app',

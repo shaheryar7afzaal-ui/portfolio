@@ -1,4 +1,5 @@
 import { SectionHeading } from './section-heading'
+import { Reveal } from './reveal'
 
 const GROUPS = [
   {
@@ -7,62 +8,56 @@ const GROUPS = [
   },
   {
     label: 'Frameworks & Tools',
-    items: ['Django', 'REST APIs', 'OpenAI API', 'Ollama', 'Google ADK', 'Bootstrap', 'Chart.js', 'PyAutoGUI', 'pytest', 'OpenCV', 'MediaPipe'],
+    items: ['Django', 'REST APIs', 'OpenAI API', 'Ollama', 'Google ADK', 'OpenCV', 'MediaPipe', 'pytest'],
   },
   {
-    label: 'Technical Areas',
-    items: ['Data Structures & Algorithms', 'Full-Stack Development', 'Machine Learning', 'Computer Vision', 'Signal Processing'],
+    label: 'Focus Areas',
+    items: ['Full-Stack Development', 'Machine Learning', 'Computer Vision', 'Signal Processing', 'Algorithms'],
   },
 ]
 
 const CREDENTIALS = [
-  "President's Scholarship — University of Waterloo",
-  'Mobile App Development — Circuit Stream × University of Toronto',
-  'TCPS2: Ethical Conduct for Research (Gov. of Canada)',
-  'The Ultimate MySQL Bootcamp — Udemy',
-  'Full-Stack Web Development Bootcamp 2026 — Udemy',
+  "President's Scholarship, University of Waterloo",
+  'Mobile App Development, Circuit Stream x University of Toronto',
+  'TCPS2: Ethical Conduct for Research (Government of Canada)',
+  'The Ultimate MySQL Bootcamp, Udemy',
+  'Full-Stack Web Development Bootcamp 2026, Udemy',
 ]
 
 export function Skills() {
   return (
-    <section id="skills" className="scroll-mt-24 border-t border-border py-20 md:py-28">
+    <section id="skills" className="scroll-mt-24 bg-background py-28 md:py-44">
       <div className="mx-auto max-w-6xl px-6">
-        <SectionHeading index="04" kicker="/ toolkit" title="Skills & credentials" />
+        <SectionHeading kicker="Capabilities" title="The tools I reach for." className="mb-20" />
 
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-8">
+        <div className="grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+          <div className="flex flex-col">
             {GROUPS.map((group) => (
-              <div key={group.label}>
-                <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                  {group.label}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-md border border-border bg-card/50 px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                    >
-                      {item}
-                    </span>
-                  ))}
+              <Reveal key={group.label}>
+                <div className="grid gap-4 border-t border-border py-8 md:grid-cols-[180px_1fr] md:gap-10">
+                  <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+                    {group.label}
+                  </h3>
+                  <p className="text-pretty text-xl font-medium leading-relaxed tracking-tight md:text-2xl">
+                    {group.items.join(', ')}
+                  </p>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
 
-          <div>
-            <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+          <Reveal delay={0.1}>
+            <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
               Awards & Certificates
             </h3>
-            <ul className="space-y-3">
+            <ul className="mt-8 space-y-6">
               {CREDENTIALS.map((c) => (
-                <li key={c} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
-                  <span className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <li key={c} className="border-t border-border pt-6 text-pretty leading-relaxed text-foreground/80">
                   {c}
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

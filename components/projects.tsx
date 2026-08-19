@@ -1,10 +1,11 @@
-import { Activity, LineChart, Hand } from 'lucide-react'
-import { SectionHeading } from './section-heading'
+import Image from 'next/image'
+import { Reveal } from './reveal'
 
 type Project = {
-  icon: typeof Activity
   name: string
   tag: string
+  image: string
+  alt: string
   description: string
   highlights: string[]
   stack: string[]
@@ -12,41 +13,44 @@ type Project = {
 
 const PROJECTS: Project[] = [
   {
-    icon: LineChart,
     name: 'Stock Trading Simulator',
     tag: 'Full-Stack',
+    image: '/projects/trading.png',
+    alt: 'A dark-mode trading dashboard with a portfolio value chart and live ticker prices',
     description:
-      'A multi-user trading platform with authenticated accounts, live pricing for 1,000+ securities, automated portfolio valuation, and buy/sell execution with full trade history.',
+      'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
     highlights: [
-      'Real-time pricing via Yahoo Finance API',
-      '10+ dynamic pages with live charting & analytics',
-      'Relational DB architecture for transactions',
+      'Real-time pricing via the Yahoo Finance API',
+      '10+ dynamic pages with live charting and analytics',
+      'Relational database architecture for transactions',
     ],
     stack: ['Django', 'SQLite', 'Bootstrap', 'Chart.js'],
   },
   {
-    icon: Hand,
-    name: 'Healthcare Gesture-Control System',
+    name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
+    image: '/projects/gesture.png',
+    alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
     description:
-      'A real-time CV application enabling fully hands-free computer interaction through hand-gesture recognition — built to eliminate physical input devices in sterile clinical environments.',
+      'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
     highlights: [
-      'Cursor control, clicking, scrolling & multi-screen nav',
+      'Cursor control, clicking, scrolling, and multi-screen navigation',
       'Sub-50ms gesture response latency',
-      'Reduces glove removal mid-procedure',
+      'Removes the need to break sterility mid-procedure',
     ],
     stack: ['Python', 'OpenCV', 'MediaPipe'],
   },
   {
-    icon: Activity,
     name: "Parkinson's Assistive Device",
     tag: 'Hardware / Design',
+    image: '/projects/device.png',
+    alt: 'A product render of a small handheld magnetic assistive device',
     description:
-      'Mechanical prototyping of a magnetic assistive device to improve fine-motor accessibility for people with Parkinson’s disease, from stakeholder pain points to measurable engineering requirements.',
+      "Mechanical prototyping of a magnetic assistive device to improve fine-motor accessibility for people with Parkinson's disease, taken from stakeholder pain points to measurable engineering requirements.",
     highlights: [
-      'Wearable & handheld concepts iterated in SolidWorks',
-      'Evaluated magnet strength, ergonomics & user force',
-      'Requirements via benchmarking, SWOT & QFD',
+      'Wearable and handheld concepts iterated in SolidWorks',
+      'Evaluated magnet strength, ergonomics, and user force',
+      'Requirements set via benchmarking, SWOT, and QFD',
     ],
     stack: ['SolidWorks', 'User-Centered Design', 'Usability Testing'],
   },
@@ -54,51 +58,80 @@ const PROJECTS: Project[] = [
 
 export function Projects() {
   return (
-    <section id="projects" className="scroll-mt-24 border-t border-border py-20 md:py-28">
+    <section id="work" data-chapter="light" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
       <div className="mx-auto max-w-6xl px-6">
-        <SectionHeading index="03" kicker="/ selected work" title="Things I've built" />
+        <SectionHeadingLocal />
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {PROJECTS.map((project) => (
-            <article
-              key={project.name}
-              className="group flex flex-col rounded-lg border border-border bg-card/50 p-6 transition-colors hover:border-primary/40"
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary">
-                  <project.icon className="size-5" />
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {project.tag}
-                </span>
+        <div className="mt-24 flex flex-col gap-28 md:gap-40">
+          {PROJECTS.map((project, i) => {
+            const reversed = i % 2 === 1
+            return (
+              <div
+                key={project.name}
+                className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20"
+              >
+                <Reveal className={reversed ? 'lg:order-2' : ''}>
+                  <div className="relative overflow-hidden rounded-3xl border border-border shadow-2xl shadow-black/10">
+                    <Image
+                      src={project.image || '/placeholder.svg'}
+                      alt={project.alt}
+                      width={1400}
+                      height={1000}
+                      className="h-auto w-full"
+                    />
+                  </div>
+                </Reveal>
+
+                <Reveal delay={0.08} className={reversed ? 'lg:order-1' : ''}>
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">
+                      {project.tag}
+                    </p>
+                    <h3 className="mt-5 text-balance text-3xl font-medium tracking-tight md:text-4xl">
+                      {project.name}
+                    </h3>
+                    <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+                      {project.description}
+                    </p>
+                    <ul className="mt-7 space-y-3">
+                      {project.highlights.map((h) => (
+                        <li key={h} className="flex gap-3 leading-relaxed text-foreground/80">
+                          <span
+                            className="mt-2.5 inline-block size-1.5 shrink-0 rounded-full bg-foreground/40"
+                            aria-hidden="true"
+                          />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-7 flex flex-wrap gap-2">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
               </div>
-
-              <h3 className="text-lg font-medium">{project.name}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-
-              <ul className="mt-4 space-y-2">
-                {project.highlights.map((h) => (
-                  <li key={h} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                    <span className="mt-1.5 inline-block size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>
+  )
+}
+
+function SectionHeadingLocal() {
+  return (
+    <Reveal>
+      <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">Selected work</p>
+      <h2 className="mt-5 max-w-3xl text-balance text-4xl font-medium leading-[1.05] tracking-tight md:text-6xl">
+        A few things I've built.
+      </h2>
+    </Reveal>
   )
 }

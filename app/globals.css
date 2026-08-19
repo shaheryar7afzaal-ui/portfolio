@@ -51,26 +51,27 @@
 :root {
   color-scheme: dark;
 
-  /* Engineering-grade dark palette with a single light-gray "instrument" accent */
-  --background: oklch(0.16 0.008 240);
-  --foreground: oklch(0.95 0.004 240);
-  --card: oklch(0.2 0.009 240);
-  --card-foreground: oklch(0.95 0.004 240);
-  --popover: oklch(0.2 0.009 240);
-  --popover-foreground: oklch(0.95 0.004 240);
+  /* Near-monochrome premium palette. Cool-tinted near-black base, off-white ink. */
+  --background: oklch(0.15 0.006 240);
+  --foreground: oklch(0.96 0.003 240);
+  --card: oklch(0.19 0.007 240);
+  --card-foreground: oklch(0.96 0.003 240);
+  --popover: oklch(0.19 0.007 240);
+  --popover-foreground: oklch(0.96 0.003 240);
 
-  --primary: oklch(0.86 0.004 240);
-  --primary-foreground: oklch(0.18 0.008 240);
+  /* On dark chapters the accent is a bright off-white (buttons read light on dark) */
+  --primary: oklch(0.95 0.003 240);
+  --primary-foreground: oklch(0.17 0.006 240);
 
-  --secondary: oklch(0.25 0.009 240);
-  --secondary-foreground: oklch(0.95 0.004 240);
-  --muted: oklch(0.24 0.008 240);
-  --muted-foreground: oklch(0.66 0.012 240);
+  --secondary: oklch(0.24 0.008 240);
+  --secondary-foreground: oklch(0.96 0.003 240);
+  --muted: oklch(0.23 0.007 240);
+  --muted-foreground: oklch(0.66 0.01 240);
   --accent: oklch(0.86 0.004 240);
-  --accent-foreground: oklch(0.18 0.008 240);
+  --accent-foreground: oklch(0.17 0.006 240);
 
   --destructive: oklch(0.63 0.2 25);
-  --border: oklch(1 0 0 / 9%);
+  --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.86 0.004 240);
 
@@ -80,16 +81,43 @@
   --chart-4: oklch(0.5 0.01 240);
   --chart-5: oklch(0.35 0.008 240);
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  --sidebar: oklch(0.2 0.009 240);
-  --sidebar-foreground: oklch(0.95 0.004 240);
-  --sidebar-primary: oklch(0.86 0.004 240);
-  --sidebar-primary-foreground: oklch(0.18 0.008 240);
-  --sidebar-accent: oklch(0.25 0.009 240);
-  --sidebar-accent-foreground: oklch(0.95 0.004 240);
-  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar: oklch(0.19 0.007 240);
+  --sidebar-foreground: oklch(0.96 0.003 240);
+  --sidebar-primary: oklch(0.95 0.003 240);
+  --sidebar-primary-foreground: oklch(0.17 0.006 240);
+  --sidebar-accent: oklch(0.24 0.008 240);
+  --sidebar-accent-foreground: oklch(0.96 0.003 240);
+  --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.86 0.004 240);
+}
+
+/* Light "chapter" - flips semantic tokens so children using bg-background / text-foreground invert. */
+[data-chapter='light'] {
+  color-scheme: light;
+
+  --background: oklch(0.97 0.002 240);
+  --foreground: oklch(0.2 0.006 240);
+  --card: oklch(0.99 0.001 240);
+  --card-foreground: oklch(0.2 0.006 240);
+  --popover: oklch(0.99 0.001 240);
+  --popover-foreground: oklch(0.2 0.006 240);
+
+  /* On light chapters the accent is a near-black (dark buttons on light bg) */
+  --primary: oklch(0.22 0.006 240);
+  --primary-foreground: oklch(0.97 0.002 240);
+
+  --secondary: oklch(0.93 0.003 240);
+  --secondary-foreground: oklch(0.2 0.006 240);
+  --muted: oklch(0.93 0.003 240);
+  --muted-foreground: oklch(0.48 0.008 240);
+  --accent: oklch(0.3 0.006 240);
+  --accent-foreground: oklch(0.97 0.002 240);
+
+  --border: oklch(0.2 0.02 240 / 12%);
+  --input: oklch(0.2 0.02 240 / 16%);
+  --ring: oklch(0.3 0.006 240);
 }
 
 @layer base {
@@ -101,43 +129,37 @@
   }
 }
 
-/* ECG trace draw + sweep animation */
-@keyframes ecg-sweep {
-  from {
-    stroke-dashoffset: var(--ecg-len, 1200);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  to {
-    stroke-dashoffset: 0;
+  body {
+    /* smooth cross-chapter transitions when tokens flip */
+    transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-}
-
-@keyframes ecg-pulse {
-  0%,
-  100% {
-    opacity: 0.9;
-  }
-  50% {
-    opacity: 0.4;
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
   }
 }
 
-.ecg-trace {
-  stroke-dasharray: var(--ecg-len, 1200);
-  animation: ecg-sweep 4s linear infinite;
-}
-
-@keyframes grid-drift {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 40px 40px;
-  }
+/* Frosted glass surface used sparingly for nav + floating cards */
+.glass {
+  background: color-mix(in oklch, var(--background) 62%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ecg-trace {
-    animation: none;
-    stroke-dashoffset: 0;
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }
