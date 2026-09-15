@@ -5,6 +5,7 @@ type Project = {
   name: string
   tag: string
   image: string
+  video?: string
   alt: string
   description: string
   highlights: string[]
@@ -30,6 +31,7 @@ const PROJECTS: Project[] = [
     name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
     image: '/projects/gesture.png',
+    video: '/projects/gesture-demo.mov',
     alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
     description:
       'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
@@ -72,13 +74,26 @@ export function Projects() {
               >
                 <Reveal className={reversed ? 'lg:order-2' : ''}>
                   <div className="relative overflow-hidden rounded-3xl border border-border shadow-2xl shadow-black/10">
-                    <Image
-                      src={project.image || '/placeholder.svg'}
-                      alt={project.alt}
-                      width={1400}
-                      height={1000}
-                      className="h-auto w-full"
-                    />
+                    {project.video ? (
+                      <video
+                        src={project.video}
+                        poster={project.image}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        aria-label={project.alt}
+                        className="h-auto w-full"
+                      />
+                    ) : (
+                      <Image
+                        src={project.image || '/placeholder.svg'}
+                        alt={project.alt}
+                        width={1400}
+                        height={1000}
+                        className="h-auto w-full"
+                      />
+                    )}
                   </div>
                 </Reveal>
 
