@@ -1,8 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { useShell } from '@/components/site-shell'
+import { useChrome } from '@/components/site-chrome'
 import { SignatureMark } from '@/components/signature-mark'
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -13,7 +14,8 @@ const item = {
 }
 
 export function Hero() {
-  const { heroSignatureVisible, sidebar } = useShell()
+  const { introPlaying, sidebar } = useChrome()
+  const revealed = !introPlaying
 
   // Squeeze the name away from whichever edge sidebar is open: slide across and
   // compress horizontally (scaleX) while staying large. GPU transforms only.
@@ -32,14 +34,14 @@ export function Hero() {
       <motion.p
         variants={item}
         initial="hide"
-        animate={heroSignatureVisible ? 'show' : 'hide'}
+        animate={revealed ? 'show' : 'hide'}
         transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
         className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground"
       >
         Biomedical &times; Software Engineer
       </motion.p>
 
-      {heroSignatureVisible && (
+      {revealed && (
         <motion.div
           layoutId="signature"
           transition={{ layout: { duration: 0.8, ease: EASE } }}
@@ -58,7 +60,7 @@ export function Hero() {
       <motion.p
         variants={item}
         initial="hide"
-        animate={heroSignatureVisible ? 'show' : 'hide'}
+        animate={revealed ? 'show' : 'hide'}
         transition={{ duration: 0.7, ease: EASE, delay: 0.5 }}
         className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground"
       >
@@ -69,33 +71,23 @@ export function Hero() {
       <motion.div
         variants={item}
         initial="hide"
-        animate={heroSignatureVisible ? 'show' : 'hide'}
+        animate={revealed ? 'show' : 'hide'}
         transition={{ duration: 0.7, ease: EASE, delay: 0.6 }}
         className="flex items-center gap-6"
       >
-        <a
-          href="#work"
+        <Link
+          href="/work"
           className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform duration-200 hover:scale-[1.03]"
         >
           View selected work
           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </a>
-        <a
-          href="#contact"
+        </Link>
+        <Link
+          href="/contact"
           className="text-sm font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
           Get in touch
-        </a>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: heroSignatureVisible ? 1 : 0 }}
-        transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
-        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
-      >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Scroll</span>
-        <span className="h-8 w-px bg-gradient-to-b from-muted-foreground/60 to-transparent" aria-hidden="true" />
+        </Link>
       </motion.div>
     </section>
   )

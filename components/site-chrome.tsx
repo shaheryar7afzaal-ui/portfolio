@@ -8,42 +8,44 @@ import {
   useRef,
   useState,
 } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import { IntroOverlay } from './intro-overlay'
 
 type SidebarSide = 'left' | 'right' | null
 
-type ShellState = {
-  /** True once the intro has finished (or was skipped): the hero owns the signature. */
-  heroSignatureVisible: boolean
-  /** Which edge sidebar is currently open, so the hero name can squeeze away from it. */
+type ChromeState = {
+  /** True while the per-navigation intro overlay is playing (scroll locked, nav hidden). */
+  introPlaying: boolean
+  setIntroPlaying: (playing: boolean) => void
+  /** Which edge sidebar is open, so the hero name can squeeze away from it. */
   sidebar: SidebarSide
 }
 
-const ShellContext = createContext<ShellState>({
-  heroSignatureVisible: false,
+const ChromeContext = createContext<ChromeState>({
+  introPlaying: true,
+  setIntroPlaying: () => {},
   sidebar: null,
 })
 
-export function useShell() {
-  return useContext(ShellContext)
+export function useChrome() {
+  return useContext(ChromeContext)
 }
 
 const LINKS = [
-  { href: '#top', label: 'Home' },
-  { href: '#work', label: 'Work' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/', label: 'Home' },
+  { href: '/work', label: 'Work' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
 ]
 
 const EDGE_OPEN = 56 // px from an edge that opens a sidebar
 const EDGE_CLOSE = 240 // px past which the open sidebar closes
 
-type Phase = 'boot' | 'playing' | 'done'
-
-export function SiteShell({ children }: { children: React.ReactNode }) {
-  const [phase, setPhase] = useState<Phase>('boot')
+export function SiteChrome({ children }: { children: React.ReactNode }) {
+  // Start "playing" so the hero signature stays hidden until the intro hands off.
+  const [introPlaying, setIntroPlaying] = useState(true)
   const [sidebar, setSidebar] = useState<SidebarSide>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -51,13 +53,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const sidebarRef = useRef<SidebarSide>(null)
   const closeTimer = useRef<number | undefined>(undefined)
   sidebarRef.current = sidebar
-
-  // Decide whether to play the intro: once per session, and never with reduced motion.
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const played = sessionStorage.getItem('intro-played-v1')
-    setPhase(reduce || played ? 'done' : 'playing')
-  }, [])
 
   // Track viewport class so we can swap edge-hover for a tap-to-open menu.
   useEffect(() => {
@@ -70,15 +65,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   // Lock scroll while the intro plays.
   useEffect(() => {
-    document.body.style.overflow = phase === 'playing' ? 'hidden' : ''
+    document.body.style.overflow = introPlaying ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [phase])
+  }, [introPlaying])
 
-  // Edge-hover detection (desktop only).
+  // Close any open menu/sidebar when an intro starts (i.e. on navigation).
   useEffect(() => {
-    if (phase !== 'done' || isMobile) return
+    if (introPlaying) {
+      setSidebar(null)
+      setMenuOpen(false)
+    }
+  }, [introPlaying])
+
+  // Edge-hover detection (desktop only, and only once the intro is done).
+  useEffect(() => {
+    if (introPlaying || isMobile) return
 
     const scheduleClose = () => {
       if (closeTimer.current) return
@@ -116,18 +119,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       window.removeEventListener('mousemove', onMove)
       cancelClose()
     }
-  }, [phase, isMobile])
+  }, [introPlaying, isMobile])
 
-  const handleIntroComplete = useCallback(() => {
-    sessionStorage.setItem('intro-played-v1', '1')
-    setPhase('done')
-  }, [])
+  const setIntro = useCallback((playing: boolean) => setIntroPlaying(playing), [])
 
-  const showDesktopNav = phase === 'done' && !isMobile
-  const showMobileNav = phase === 'done' && isMobile
+  const showDesktopNav = !introPlaying && !isMobile
+  const showMobileNav = !introPlaying && isMobile
 
   return (
-    <ShellContext.Provider value={{ heroSignatureVisible: phase === 'done', sidebar }}>
+    <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro, sidebar }}>
       {/* Hand-drawn ink filter, referenced by every SignatureMark via filter: url(#ink-roughen). */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <filter id="ink-roughen" x="-5%" y="-20%" width="110%" height="140%">
@@ -135,10 +135,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <feDisplacementMap in="SourceGraphic" in2="noise" scale={1.6} xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
-
-      <AnimatePresence>
-        {phase === 'playing' && <IntroOverlay onComplete={handleIntroComplete} />}
-      </AnimatePresence>
 
       {/* Desktop edge-hover sidebars */}
       {showDesktopNav && (
@@ -176,7 +172,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       )}
 
       {children}
-    </ShellContext.Provider>
+    </ChromeContext.Provider>
   )
 }
 
@@ -186,7 +182,7 @@ function EdgeHint({ side }: { side: 'left' | 'right' }) {
       aria-hidden="true"
       initial={{ opacity: 0 }}
       animate={{ opacity: 0.35 }}
-      transition={{ delay: 1.2, duration: 1 }}
+      transition={{ delay: 0.4, duration: 1 }}
       className={`fixed top-1/2 z-40 h-16 w-1 -translate-y-1/2 rounded-full bg-muted-foreground ${
         side === 'left' ? 'left-1.5' : 'right-1.5'
       }`}
@@ -201,6 +197,8 @@ function EdgeSidebar({
   side: 'left' | 'right'
   onNavigate: () => void
 }) {
+  const pathname = usePathname()
+
   return (
     <motion.nav
       aria-label="Primary"
@@ -213,22 +211,28 @@ function EdgeSidebar({
       }`}
     >
       <ul className="flex flex-col gap-2 px-10">
-        {LINKS.map((link, i) => (
-          <motion.li
-            key={link.href}
-            initial={{ opacity: 0, x: side === 'left' ? -16 : 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.08 + i * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <a
-              href={link.href}
-              onClick={onNavigate}
-              className="block py-2 text-3xl font-medium tracking-tight text-foreground/70 transition-colors hover:text-foreground"
+        {LINKS.map((link, i) => {
+          const active = pathname === link.href
+          return (
+            <motion.li
+              key={link.href}
+              initial={{ opacity: 0, x: side === 'left' ? -16 : 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.08 + i * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
-              {link.label}
-            </a>
-          </motion.li>
-        ))}
+              <Link
+                href={link.href}
+                onClick={onNavigate}
+                aria-current={active ? 'page' : undefined}
+                className={`block py-2 text-3xl font-medium tracking-tight transition-colors hover:text-foreground ${
+                  active ? 'text-foreground' : 'text-foreground/50'
+                }`}
+              >
+                {link.label}
+              </Link>
+            </motion.li>
+          )
+        })}
       </ul>
       <span className="absolute bottom-8 left-10 text-xs uppercase tracking-[0.3em] text-muted-foreground">
         Shaheryar Afzaal
@@ -238,6 +242,8 @@ function EdgeSidebar({
 }
 
 function MobileMenu({ onClose }: { onClose: () => void }) {
+  const pathname = usePathname()
+
   return (
     <motion.nav
       aria-label="Primary"
@@ -259,22 +265,28 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <ul className="flex flex-1 flex-col justify-center gap-4">
-        {LINKS.map((link, i) => (
-          <motion.li
-            key={link.href}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <a
-              href={link.href}
-              onClick={onClose}
-              className="block py-2 text-5xl font-medium tracking-tight text-foreground"
+        {LINKS.map((link, i) => {
+          const active = pathname === link.href
+          return (
+            <motion.li
+              key={link.href}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
-              {link.label}
-            </a>
-          </motion.li>
-        ))}
+              <Link
+                href={link.href}
+                onClick={onClose}
+                aria-current={active ? 'page' : undefined}
+                className={`block py-2 text-5xl font-medium tracking-tight transition-colors ${
+                  active ? 'text-foreground' : 'text-foreground/60'
+                }`}
+              >
+                {link.label}
+              </Link>
+            </motion.li>
+          )
+        })}
       </ul>
     </motion.nav>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SignatureMark } from './signature-mark'
 
@@ -10,59 +10,43 @@ const EASE = [0.16, 1, 0.3, 1] as const
 const ECG_PATH =
   'M0 60 H150 L166 60 L178 50 L192 60 L214 60 L226 60 L236 24 L248 96 L260 38 L272 60 L360 60 L384 50 L408 60 H600'
 
-type Step = 'pulse' | 'ecg' | 'signature'
+type Step = 'ecg' | 'signature'
 
+/**
+ * Plays black screen -> ECG trace -> signature write-on, then calls onComplete.
+ * Rendered fresh on every navigation (via app/template.tsx) so it replays each
+ * time. Clicking anywhere skips straight to the end.
+ */
 export function IntroOverlay({ onComplete }: { onComplete: () => void }) {
-  const [step, setStep] = useState<Step>('pulse')
+  const [step, setStep] = useState<Step>('ecg')
+  const done = useRef(false)
+
+  const finish = () => {
+    if (done.current) return
+    done.current = true
+    onComplete()
+  }
 
   useEffect(() => {
     const timers = [
-      window.setTimeout(() => setStep('ecg'), 1150),
-      window.setTimeout(() => setStep('signature'), 2450),
-      window.setTimeout(() => onComplete(), 4300),
+      // brief black hold, then the ECG draws in
+      window.setTimeout(() => setStep('signature'), 1500),
+      window.setTimeout(finish, 3200),
     ]
     return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [onComplete])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6"
+      role="presentation"
+      onClick={finish}
+      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-background px-6"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.6, ease: EASE } }}
     >
       <div className="relative flex h-48 w-full max-w-3xl items-center justify-center">
         <AnimatePresence>
-          {step === 'pulse' && (
-            <motion.div
-              key="pulse"
-              className="absolute inset-0 flex items-center justify-center"
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.5, ease: EASE }}
-            >
-              <span className="relative flex items-center justify-center">
-                <motion.span
-                  className="absolute size-16 rounded-full border border-foreground/30"
-                  animate={{ scale: [1, 1.8], opacity: [0.5, 0] }}
-                  transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
-                  aria-hidden="true"
-                />
-                <motion.span
-                  className="size-4 rounded-full bg-foreground"
-                  animate={{ scale: [1, 1.35, 1, 1.5, 1] }}
-                  transition={{
-                    duration: 1.1,
-                    repeat: Infinity,
-                    times: [0, 0.12, 0.24, 0.4, 0.62],
-                    ease: 'easeInOut',
-                  }}
-                  aria-hidden="true"
-                />
-              </span>
-            </motion.div>
-          )}
-
           {step === 'ecg' && (
             <motion.svg
               key="ecg"
@@ -72,7 +56,7 @@ export function IntroOverlay({ onComplete }: { onComplete: () => void }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              transition={{ duration: 0.4, ease: EASE }}
               aria-hidden="true"
             >
               <motion.path
@@ -83,7 +67,7 @@ export function IntroOverlay({ onComplete }: { onComplete: () => void }) {
                 strokeLinejoin="round"
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 1.15, ease: 'easeInOut' }}
+                transition={{ duration: 1.15, delay: 0.35, ease: 'easeInOut' }}
               />
             </motion.svg>
           )}
@@ -106,6 +90,9 @@ export function IntroOverlay({ onComplete }: { onComplete: () => void }) {
         )}
       </div>
 
+      <span className="absolute bottom-10 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-muted-foreground/60">
+        Click to skip
+      </span>
       <span className="sr-only">Loading portfolio of Shaheryar Afzaal</span>
     </motion.div>
   )
