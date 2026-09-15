@@ -1,63 +1,77 @@
 'use client'
 
-import Image from 'next/image'
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
+import { useShell } from '@/components/site-shell'
+import { SignatureMark } from '@/components/signature-mark'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
+const item = {
+  hide: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0 },
+}
+
 export function Hero() {
-  const ref = useRef<HTMLElement | null>(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  })
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 80])
-  const scale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.04])
+  const { heroSignatureVisible, sidebar } = useShell()
+
+  // Squeeze the name away from whichever edge sidebar is open: slide across and
+  // compress horizontally (scaleX) while staying large. GPU transforms only.
+  const squeeze =
+    sidebar === 'left'
+      ? { x: 140, scaleX: 0.82 }
+      : sidebar === 'right'
+        ? { x: -140, scaleX: 0.82 }
+        : { x: 0, scaleX: 1 }
 
   return (
     <section
       id="top"
-      ref={ref}
-      className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 pt-32 pb-16 text-center"
+      className="relative flex min-h-dvh flex-col items-center justify-center gap-8 px-6 text-center"
     >
       <motion.p
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: EASE }}
+        variants={item}
+        initial="hide"
+        animate={heroSignatureVisible ? 'show' : 'hide'}
+        transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
         className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground"
       >
         Biomedical &times; Software Engineer
       </motion.p>
 
-      <motion.h1
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.08 }}
-        className="mt-6 max-w-4xl text-balance text-5xl font-medium leading-[1.02] tracking-tight md:text-7xl lg:text-8xl"
-      >
-        Software where engineering meets{' '}
-        <span className="text-muted-foreground">the human body.</span>
-      </motion.h1>
+      {heroSignatureVisible && (
+        <motion.div
+          layoutId="signature"
+          transition={{ layout: { duration: 0.8, ease: EASE } }}
+          className="flex items-center justify-center"
+        >
+          <motion.div
+            animate={squeeze}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+            style={{ transformOrigin: 'center', willChange: 'transform' }}
+          >
+            <SignatureMark className="block text-6xl text-foreground sm:text-7xl md:text-8xl lg:text-[8.5rem]" />
+          </motion.div>
+        </motion.div>
+      )}
 
       <motion.p
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.16 }}
-        className="mt-7 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground"
+        variants={item}
+        initial="hide"
+        animate={heroSignatureVisible ? 'show' : 'hide'}
+        transition={{ duration: 0.7, ease: EASE, delay: 0.5 }}
+        className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground"
       >
-        {
-          "I'm Shaheryar Afzaal, a Waterloo Biomedical Engineering student who ships full-stack apps, AI systems, and automation for high-stakes, real-world problems."
-        }
+        A Waterloo Biomedical Engineering student building full-stack apps, AI systems, and
+        automation for high-stakes, real-world problems.
       </motion.p>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.24 }}
-        className="mt-9 flex items-center gap-6"
+        variants={item}
+        initial="hide"
+        animate={heroSignatureVisible ? 'show' : 'hide'}
+        transition={{ duration: 0.7, ease: EASE, delay: 0.6 }}
+        className="flex items-center gap-6"
       >
         <a
           href="#work"
@@ -74,29 +88,14 @@ export function Hero() {
         </a>
       </motion.div>
 
-      {/* Floating visual anchor */}
       <motion.div
-        style={{ y, scale }}
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, ease: EASE, delay: 0.3 }}
-        className="mt-16 w-full max-w-4xl"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: heroSignatureVisible ? 1 : 0 }}
+        transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
       >
-        <div className="relative overflow-hidden rounded-2xl border border-border shadow-2xl shadow-black/40">
-          <div className="flex items-center gap-1.5 border-b border-border bg-card px-4 py-3">
-            <span className="size-2.5 rounded-full bg-muted-foreground/30" aria-hidden="true" />
-            <span className="size-2.5 rounded-full bg-muted-foreground/30" aria-hidden="true" />
-            <span className="size-2.5 rounded-full bg-muted-foreground/30" aria-hidden="true" />
-          </div>
-          <Image
-            src="/projects/trading.png"
-            alt="A dark-mode stock trading dashboard interface with a portfolio value chart and live ticker prices"
-            width={1600}
-            height={1000}
-            priority
-            className="h-auto w-full"
-          />
-        </div>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Scroll</span>
+        <span className="h-8 w-px bg-gradient-to-b from-muted-foreground/60 to-transparent" aria-hidden="true" />
       </motion.div>
     </section>
   )
