@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
 const LINES = ['SHAHERYAR', 'AFZAAL']
+const URDU_LINES = ['شاہریار افضال']
 const SAMPLE_GAP = 4 // px step when reading glyph pixels (smaller = denser)
 
 // Intro is a four-act cardiac sequence:
@@ -26,6 +27,8 @@ const FORMED_AT = EXPLODE_END + ASSEMBLE_DUR + STAGGER
 
 const PULSE_AMP = 0.22 // height of the ECG spike (normalized units)
 const HEART_BEAT = 0.16 // how much the heart swells on each beat
+const IDLE_BEAT = 0.03 // subtle idle heartbeat scale once formed
+const IDLE_CYCLE = 1.15 // seconds per idle heartbeat
 const TAU = Math.PI * 2
 
 function easeOutCubic(x: number) {
@@ -54,29 +57,26 @@ function qrs(d: number) {
   )
 }
 
-// Two-beat envelope over p in [0,1]: a strong beat, then a lighter one.
+// Two-beat "lub-dub" envelope over p in [0,1]: a strong beat, then a lighter one.
 function heartbeat(p: number) {
   const b1 = Math.exp(-Math.pow((p - 0.2) / 0.08, 2))
   const b2 = Math.exp(-Math.pow((p - 0.55) / 0.08, 2)) * 0.9
   return b1 + b2
 }
 
-type Sampled = {
-  count: number
-  targets: Float32Array // normalized glyph positions (x,y,z)
-  starts: Float32Array // scattered cloud origin (x,y,z)
-  hearts: Float32Array // filled-heart positions (x,y,z)
-  seeds: Float32Array // per-particle random 0..1 for stagger + drift phase
-  normW: number
-  normH: number
-}
+type Raster = { pts: Array<[number, number]>; normW: number; normH: number }
 
 /**
- * Rasterizes the name to an offscreen canvas, reads the glyph pixels, and turns
- * them into normalized 3D target positions. Each target also gets a scattered
- * cloud origin and a position inside a filled heart for the intro sequence.
+ * Rasterizes lines of text to an offscreen canvas and returns the lit pixels as
+ * normalized points centered on the origin (x maps roughly to [-0.5, 0.5]).
+ * Font auto-scales so the widest line always fits inside the canvas with margin.
  */
-function sampleName(): Sampled {
+function rasterize(
+  lines: string[],
+  fontOf: (size: number) => string,
+  letterSpacing: string,
+  direction: 'ltr' | 'rtl',
+): Raster {
   const W = 1300
   const H = 620
   const canvas = document.createElement('canvas')
@@ -88,83 +88,128 @@ function sampleName(): Sampled {
   ctx.fillStyle = '#fff'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  ctx.direction = direction
   try {
     // @ts-expect-error letterSpacing is valid on modern canvas contexts
-    ctx.letterSpacing = '10px'
+    ctx.letterSpacing = letterSpacing
   } catch {}
 
-  // Auto-size the font so the widest line fits inside the canvas with margin,
-  // otherwise long lines like "SHAHERYAR" get clipped at the canvas edge and
-  // lose their outer letters before we ever sample them.
-  const maxLineWidth = W * 0.86
+  const maxLineWidth = W * 0.84
   let fontSize = 220
-  ctx.font = `900 ${fontSize}px "Arial Black", Arial, sans-serif`
-  const widest = Math.max(...LINES.map((line) => ctx.measureText(line).width))
+  ctx.font = fontOf(fontSize)
+  const widest = Math.max(...lines.map((line) => ctx.measureText(line).width))
   if (widest > maxLineWidth) {
     fontSize = Math.floor(fontSize * (maxLineWidth / widest))
-    ctx.font = `900 ${fontSize}px "Arial Black", Arial, sans-serif`
+    ctx.font = fontOf(fontSize)
   }
 
-  const yPositions = [H * 0.31, H * 0.69]
-  LINES.forEach((line, i) => ctx.fillText(line, W / 2, yPositions[i]))
+  const yPositions =
+    lines.length === 1 ? [H * 0.5] : [H * 0.31, H * 0.69]
+  lines.forEach((line, i) => ctx.fillText(line, W / 2, yPositions[i]))
 
   const data = ctx.getImageData(0, 0, W, H).data
-  const xs: number[] = []
-  const ys: number[] = []
-  for (let y = 0; y < H; y += SAMPLE_GAP) {
-    for (let x = 0; x < W; x += SAMPLE_GAP) {
-      const alpha = data[(y * W + x) * 4]
-      if (alpha > 128) {
-        // jitter within the sampling cell so the fill looks organic, not gridded
-        xs.push(x + (Math.random() - 0.5) * SAMPLE_GAP)
-        ys.push(y + (Math.random() - 0.5) * SAMPLE_GAP)
-      }
-    }
-  }
-
-  const count = xs.length
-  const targets = new Float32Array(count * 3)
-  const starts = new Float32Array(count * 3)
-  const hearts = new Float32Array(count * 3)
-  const seeds = new Float32Array(count)
-
+  const pts: Array<[number, number]> = []
   let minX = Infinity
   let maxX = -Infinity
   let minY = Infinity
   let maxY = -Infinity
+  for (let y = 0; y < H; y += SAMPLE_GAP) {
+    for (let x = 0; x < W; x += SAMPLE_GAP) {
+      if (data[(y * W + x) * 4] > 128) {
+        const nx = (x + (Math.random() - 0.5) * SAMPLE_GAP - W / 2) / W
+        const ny = -(y + (Math.random() - 0.5) * SAMPLE_GAP - H / 2) / W
+        pts.push([nx, ny])
+        if (nx < minX) minX = nx
+        if (nx > maxX) maxX = nx
+        if (ny < minY) minY = ny
+        if (ny > maxY) maxY = ny
+      }
+    }
+  }
+  return {
+    pts,
+    normW: pts.length ? maxX - minX : 1,
+    normH: pts.length ? maxY - minY : 1,
+  }
+}
+
+type Sampled = {
+  count: number
+  targets: Float32Array // English glyph positions (x,y,z)
+  urdu: Float32Array // Urdu glyph positions, index-aligned to targets
+  starts: Float32Array // scattered cloud origin (x,y,z)
+  hearts: Float32Array // filled-heart positions (x,y,z)
+  seeds: Float32Array // per-particle random 0..1 for stagger + drift phase
+  normW: number
+  normH: number
+  urduNormW: number
+  urduNormH: number
+  hasUrdu: boolean
+}
+
+function sampleName(): Sampled {
+  const en = rasterize(
+    LINES,
+    (s) => `900 ${s}px "Arial Black", Arial, sans-serif`,
+    '10px',
+    'ltr',
+  )
+  // Arabic script is cursive/joined, so no letter-spacing (it breaks joining).
+  const urduFamily =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--font-urdu')
+      .trim() || '"Noto Naskh Arabic"'
+  const ur = rasterize(
+    URDU_LINES,
+    (s) => `700 ${s}px ${urduFamily}, "Noto Naskh Arabic", sans-serif`,
+    '0px',
+    'rtl',
+  )
+
+  const count = en.pts.length
+  const targets = new Float32Array(count * 3)
+  const urdu = new Float32Array(count * 3)
+  const starts = new Float32Array(count * 3)
+  const hearts = new Float32Array(count * 3)
+  const seeds = new Float32Array(count)
+  const hasUrdu = ur.pts.length > 0
 
   for (let i = 0; i < count; i++) {
-    // normalize so width maps roughly to [-0.5, 0.5], aspect-correct via /W
-    const nx = (xs[i] - W / 2) / W
-    const ny = -(ys[i] - H / 2) / W
-    const nz = (Math.random() - 0.5) * 0.06
-    targets[i * 3] = nx
-    targets[i * 3 + 1] = ny
-    targets[i * 3 + 2] = nz
+    const ix = i * 3
+    const [nx, ny] = en.pts[i]
+    targets[ix] = nx
+    targets[ix + 1] = ny
+    targets[ix + 2] = (Math.random() - 0.5) * 0.06
 
-    // scattered origin: a wide, slightly flattened cloud around the wordmark
+    // Map each particle evenly across the Urdu shape (or fall back to English).
+    if (hasUrdu) {
+      const [ux, uy] = ur.pts[Math.floor((i / count) * ur.pts.length)]
+      urdu[ix] = ux
+      urdu[ix + 1] = uy
+      urdu[ix + 2] = (Math.random() - 0.5) * 0.06
+    } else {
+      urdu[ix] = nx
+      urdu[ix + 1] = ny
+      urdu[ix + 2] = 0
+    }
+
     const angle = Math.random() * TAU
     const radius = 0.75 + Math.random() * 0.9
-    starts[i * 3] = Math.cos(angle) * radius * 1.3
-    starts[i * 3 + 1] = Math.sin(angle) * radius * 0.8
-    starts[i * 3 + 2] = (Math.random() - 0.5) * 1.2
+    starts[ix] = Math.cos(angle) * radius * 1.3
+    starts[ix + 1] = Math.sin(angle) * radius * 0.8
+    starts[ix + 2] = (Math.random() - 0.5) * 1.2
 
     seeds[i] = Math.random()
-
-    if (nx < minX) minX = nx
-    if (nx > maxX) maxX = nx
-    if (ny < minY) minY = ny
-    if (ny > maxY) maxY = ny
   }
 
   // Filled heart via the implicit curve (x^2 + y^2 - 1)^3 - x^2 y^3 <= 0,
   // rejection-sampled so particles fill the shape, then centered and scaled.
-  const rawX = new Float32Array(count)
-  const rawY = new Float32Array(count)
   let hMinX = Infinity
   let hMaxX = -Infinity
   let hMinY = Infinity
   let hMaxY = -Infinity
+  const rawX = new Float32Array(count)
+  const rawY = new Float32Array(count)
   let filled = 0
   while (filled < count) {
     const x = (Math.random() * 2 - 1) * 1.3
@@ -182,21 +227,26 @@ function sampleName(): Sampled {
   }
   const hCx = (hMinX + hMaxX) / 2
   const hCy = (hMinY + hMaxY) / 2
-  const heartScale = 0.55 / (hMaxY - hMinY) // heart height ~0.55 normalized
+  const heartScale = 0.55 / (hMaxY - hMinY)
   for (let i = 0; i < count; i++) {
-    hearts[i * 3] = (rawX[i] - hCx) * heartScale
-    hearts[i * 3 + 1] = (rawY[i] - hCy) * heartScale
-    hearts[i * 3 + 2] = (Math.random() - 0.5) * 0.05
+    const ix = i * 3
+    hearts[ix] = (rawX[i] - hCx) * heartScale
+    hearts[ix + 1] = (rawY[i] - hCy) * heartScale
+    hearts[ix + 2] = (Math.random() - 0.5) * 0.05
   }
 
   return {
     count,
     targets,
+    urdu,
     starts,
     hearts,
     seeds,
-    normW: maxX - minX,
-    normH: maxY - minY,
+    normW: en.normW,
+    normH: en.normH,
+    urduNormW: ur.normW,
+    urduNormH: ur.normH,
+    hasUrdu,
   }
 }
 
@@ -211,15 +261,16 @@ function makeSprite() {
   grd.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = grd
   g.fillRect(0, 0, 64, 64)
-  const tex = new THREE.CanvasTexture(c)
-  return tex
+  return new THREE.CanvasTexture(c)
 }
 
 export function ParticleName({
   reducedMotion = false,
+  lang = 'en',
   onFormed,
 }: {
   reducedMotion?: boolean
+  lang?: 'en' | 'ur'
   onFormed?: () => void
 }) {
   const groupRef = useRef<THREE.Group>(null)
@@ -228,16 +279,28 @@ export function ParticleName({
   const startTime = useRef<number | null>(null)
   const fired = useRef(false)
 
-  const { count, targets, starts, hearts, seeds, normW, normH } = useMemo(
-    sampleName,
-    [],
-  )
+  const {
+    count,
+    targets,
+    urdu,
+    starts,
+    hearts,
+    seeds,
+    normW,
+    normH,
+    urduNormW,
+    urduNormH,
+  } = useMemo(sampleName, [])
   const sprite = useMemo(makeSprite, [])
   const { viewport, pointer } = useThree()
 
-  // Live position buffer we mutate every frame. Start spread along a thin line
-  // (unless reduced motion, which drops straight to the formed name). The first
-  // frame overwrites this, so it only guards against a one-frame flash.
+  // Smoothly eased blend between English (0) and Urdu (1) target shapes.
+  const mix = useRef(0)
+  const mixTarget = useRef(0)
+  useEffect(() => {
+    mixTarget.current = lang === 'ur' ? 1 : 0
+  }, [lang])
+
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
@@ -260,29 +323,31 @@ export function ParticleName({
     if (startTime.current === null) startTime.current = state.clock.elapsedTime
     const t = state.clock.elapsedTime - startTime.current
 
-    // Fit the wordmark to the viewport with generous margins so it never clips
-    // at the edges: width usually binds, cap by height too.
-    const spread = Math.min(
-      (viewport.width * 0.6) / normW,
-      (viewport.height * 0.52) / normH,
+    const formed = reducedMotion || t > FORMED_AT
+
+    // Ease the language blend toward its target once we're morphing.
+    mix.current = lerp(mix.current, mixTarget.current, 0.06)
+    const m = mix.current
+
+    // Fit to the viewport with generous margins; blend the fit between the
+    // English and Urdu shapes so whichever is showing stays framed.
+    const spreadEn = Math.min(
+      (viewport.width * 0.66) / normW,
+      (viewport.height * 0.56) / normH,
     )
+    const spreadUr = Math.min(
+      (viewport.width * 0.66) / urduNormW,
+      (viewport.height * 0.4) / urduNormH,
+    )
+    const spread = lerp(spreadEn, spreadUr, m)
 
     const geom = pointsRef.current?.geometry
     if (!geom) return
     const pos = geom.attributes.position.array as Float32Array
 
-    const formed = reducedMotion || t > FORMED_AT
     const drift = formed ? 1 : 0
-
-    // Full-width resting line: how far (in normalized units) the screen edge is.
     const lineHalf = ((viewport.width / 2) / spread) * 0.98
-    // ECG spike sweeps left -> right across the whole line during act 1.
-    const sweepX = lerp(
-      -lineHalf - 0.1,
-      lineHalf + 0.1,
-      clamp01(t / ECG_DUR),
-    )
-    // Heart swell during act 3.
+    const sweepX = lerp(-lineHalf - 0.1, lineHalf + 0.1, clamp01(t / ECG_DUR))
     const beat =
       t >= GATHER_END && t < PULSE_END
         ? 1 + HEART_BEAT * heartbeat((t - GATHER_END) / PULSE_DUR)
@@ -294,6 +359,11 @@ export function ParticleName({
       const iy = ix + 1
       const iz = ix + 2
 
+      // Where this particle belongs in the final wordmark (English/Urdu blend).
+      const fx = lerp(targets[ix], urdu[ix], m)
+      const fy = lerp(targets[iy], urdu[iy], m)
+      const fz = lerp(targets[iz], urdu[iz], m)
+
       let nx: number
       let ny: number
       let nz: number
@@ -301,38 +371,37 @@ export function ParticleName({
       const lineX = (seed - 0.5) * 2 * lineHalf
 
       if (reducedMotion) {
-        nx = targets[ix]
-        ny = targets[iy]
-        nz = targets[iz]
+        nx = fx
+        ny = fy
+        nz = fz
       } else if (t < ECG_DUR) {
-        // Act 1 - full-width ECG trace with a heartbeat spike sweeping across.
         nx = lineX
         ny = (seed - 0.5) * 0.01 + qrs((lineX - sweepX) * 0.6) * PULSE_AMP
         nz = 0
       } else if (t < GATHER_END) {
-        // Act 2 - the line gathers inward into the filled heart.
         const gp = easeInOutCubic(clamp01((t - ECG_DUR) / GATHER_DUR))
         nx = lerp(lineX, hearts[ix], gp)
         ny = lerp((seed - 0.5) * 0.01, hearts[iy], gp)
         nz = lerp(0, hearts[iz], gp)
       } else if (t < PULSE_END) {
-        // Act 3 - the heart beats in place.
         nx = hearts[ix] * beat
         ny = hearts[iy] * beat
         nz = hearts[iz]
       } else if (t < EXPLODE_END) {
-        // Act 4a - the heart bursts outward into the scattered cloud.
         const ep = easeOutCubic(clamp01((t - PULSE_END) / EXPLODE_DUR))
         nx = lerp(hearts[ix], starts[ix], ep)
         ny = lerp(hearts[iy], starts[iy], ep)
         nz = lerp(hearts[iz], starts[iz], ep)
-      } else {
-        // Act 4b - the cloud reassembles into the name.
+      } else if (t < FORMED_AT) {
         let p = clamp01((t - EXPLODE_END - seed * STAGGER) / ASSEMBLE_DUR)
         p = easeOutCubic(p)
-        nx = lerp(starts[ix], targets[ix], p)
-        ny = lerp(starts[iy], targets[iy], p)
-        nz = lerp(starts[iz], targets[iz], p)
+        nx = lerp(starts[ix], fx, p)
+        ny = lerp(starts[iy], fy, p)
+        nz = lerp(starts[iz], fz, p)
+      } else {
+        nx = fx
+        ny = fy
+        nz = fz
       }
 
       if (drift) {
@@ -350,9 +419,15 @@ export function ParticleName({
 
     if (matRef.current) matRef.current.size = spread * 0.007
 
-    // Gentle parallax toward the cursor once assembled.
     const g = groupRef.current
     if (g) {
+      // Idle "lub-dub" heartbeat: the whole wordmark gently swells on a
+      // cardiac rhythm once it has formed.
+      if (formed) {
+        const bp = (((t - FORMED_AT) % IDLE_CYCLE) + IDLE_CYCLE) % IDLE_CYCLE
+        const pulse = 1 + IDLE_BEAT * heartbeat(bp / IDLE_CYCLE)
+        g.scale.setScalar(pulse)
+      }
       const targetRotY = formed ? pointer.x * 0.12 : 0
       const targetRotX = formed ? -pointer.y * 0.08 : 0
       g.rotation.y = lerp(g.rotation.y, targetRotY, 0.04)

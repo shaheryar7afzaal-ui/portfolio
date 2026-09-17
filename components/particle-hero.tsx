@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Canvas } from '@react-three/fiber'
 import { motion } from 'framer-motion'
@@ -15,14 +15,35 @@ export function ParticleHero() {
   const [mounted, setMounted] = useState(false)
   const [formed, setFormed] = useState(false)
   const [reduce, setReduce] = useState(false)
+  const [lang, setLang] = useState<'en' | 'ur'>('en')
+  const lastTap = useRef(0)
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setReduce(reduced)
-    setMounted(true)
     // Hide the chrome/nav while the field assembles the name.
     setIntroPlaying(!reduced)
     if (reduced) setFormed(true)
+
+    // Preload the Urdu web font before sampling particles so the double-tap
+    // morph renders real glyphs instead of fallback boxes. Cap the wait so a
+    // slow font never holds up the intro.
+    const fam =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue('--font-urdu')
+        .trim() || '"Noto Naskh Arabic"'
+    const load = (document as Document & { fonts?: FontFaceSet }).fonts
+      ? document.fonts.load(`700 220px ${fam}`, 'شاہریار')
+      : Promise.resolve()
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      setMounted(true)
+    }
+    Promise.resolve(load).finally(finish)
+    const timer = setTimeout(finish, 2000)
+    return () => clearTimeout(timer)
   }, [setIntroPlaying])
 
   const handleFormed = () => {
@@ -30,8 +51,23 @@ export function ParticleHero() {
     setIntroPlaying(false)
   }
 
+  // Double-tap / double-click the name to morph it into Urdu, and back.
+  const toggleLang = () => {
+    if (!formed) return
+    setLang((l) => (l === 'en' ? 'ur' : 'en'))
+  }
+  const handleTouchEnd = () => {
+    const now = Date.now()
+    if (now - lastTap.current < 300) toggleLang()
+    lastTap.current = now
+  }
+
   return (
-    <section className="relative min-h-dvh w-full overflow-hidden">
+    <section
+      className="relative min-h-dvh w-full overflow-hidden"
+      onDoubleClick={toggleLang}
+      onTouchEnd={handleTouchEnd}
+    >
       {/* WebGL particle field that flies in and spells the name */}
       <div className="absolute inset-0">
         {mounted && (
@@ -40,7 +76,11 @@ export function ParticleHero() {
             gl={{ antialias: true, alpha: true }}
             dpr={[1, 2]}
           >
-            <ParticleName reducedMotion={reduce} onFormed={handleFormed} />
+            <ParticleName
+              reducedMotion={reduce}
+              lang={lang}
+              onFormed={handleFormed}
+            />
           </Canvas>
         )}
       </div>
