@@ -50,8 +50,19 @@ function sampleName(): Sampled {
     // @ts-expect-error letterSpacing is valid on modern canvas contexts
     ctx.letterSpacing = '10px'
   } catch {}
-  const fontSize = 220
+
+  // Auto-size the font so the widest line fits inside the canvas with margin,
+  // otherwise long lines like "SHAHERYAR" get clipped at the canvas edge and
+  // lose their outer letters before we ever sample them.
+  const maxLineWidth = W * 0.86
+  let fontSize = 220
   ctx.font = `900 ${fontSize}px "Arial Black", Arial, sans-serif`
+  const widest = Math.max(...LINES.map((line) => ctx.measureText(line).width))
+  if (widest > maxLineWidth) {
+    fontSize = Math.floor(fontSize * (maxLineWidth / widest))
+    ctx.font = `900 ${fontSize}px "Arial Black", Arial, sans-serif`
+  }
+
   const yPositions = [H * 0.31, H * 0.69]
   LINES.forEach((line, i) => ctx.fillText(line, W / 2, yPositions[i]))
 
@@ -162,8 +173,8 @@ export function ParticleName({
     // Fit the wordmark to the viewport with generous margins so it never clips
     // at the edges: width usually binds, cap by height too.
     const spread = Math.min(
-      (viewport.width * 0.74) / normW,
-      (viewport.height * 0.58) / normH,
+      (viewport.width * 0.6) / normW,
+      (viewport.height * 0.52) / normH,
     )
 
     const geom = pointsRef.current?.geometry
