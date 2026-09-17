@@ -6,8 +6,18 @@ import * as THREE from 'three'
 
 const LINES = ['SHAHERYAR', 'AFZAAL']
 const SAMPLE_GAP = 4 // px step when reading glyph pixels (smaller = denser)
-const DURATION = 2.4 // seconds for a particle to travel from cloud to letter
-const STAGGER = 1.1 // spread of per-particle start delays
+
+// Intro is a cardiac sequence: a resting monitor flatline, an ECG spike that
+// sweeps across and pushes the particles off the line, a brief scatter, then
+// the particles reassemble into the name.
+const FLAT_DUR = 1.0 // seconds the resting flatline holds while the pulse sweeps
+const BURST_DUR = 0.5 // seconds for a particle to leave the line into the cloud
+const BURST_DELAY_MAX = 0.3 // extra stagger so the left side scatters first
+const ASSEMBLE_START = FLAT_DUR + BURST_DUR + BURST_DELAY_MAX
+const DURATION = 2.0 // seconds for a particle to travel from cloud to letter
+const STAGGER = 0.9 // spread of per-particle assembly start delays
+const FORMED_AT = ASSEMBLE_START + DURATION + STAGGER
+const PULSE_AMP = 0.17 // height of the ECG spike in normalized units
 const TAU = Math.PI * 2
 
 function easeOutCubic(x: number) {
@@ -18,6 +28,20 @@ function clamp01(x: number) {
 }
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t
+}
+
+// A localized PQRST-ish complex centered at d = 0 (d measured in normalized x
+// units). Small Q dip, tall R spike, small S dip, so the sweep clearly reads as
+// a heartbeat rather than a generic bump.
+function qrs(d: number) {
+  const w = 0.03
+  const u = d / w
+  if (u < -3.2 || u > 3.2) return 0
+  return (
+    Math.exp(-u * u) -
+    Math.exp(-(u + 1.1) * (u + 1.1)) * 0.28 -
+    Math.exp(-(u - 1.1) * (u - 1.1)) * 0.35
+  )
 }
 
 type Sampled = {
@@ -156,11 +180,21 @@ export function ParticleName({
   const sprite = useMemo(makeSprite, [])
   const { viewport, pointer } = useThree()
 
-  // Live position buffer we mutate every frame.
+  // Live position buffer we mutate every frame. Start on the resting flatline
+  // (unless reduced motion, which drops straight to the formed name).
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
-    for (let i = 0; i < count * 3; i++) {
-      arr[i] = reducedMotion ? targets[i] : starts[i]
+    for (let i = 0; i < count; i++) {
+      const ix = i * 3
+      if (reducedMotion) {
+        arr[ix] = targets[ix]
+        arr[ix + 1] = targets[ix + 1]
+        arr[ix + 2] = targets[ix + 2]
+      } else {
+        arr[ix] = targets[ix] // spread along the name's horizontal extent
+        arr[ix + 1] = (seeds[i] - 0.5) * 0.008 // hairline jitter around y = 0
+        arr[ix + 2] = 0
+      }
     }
     return arr
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,8 +215,12 @@ export function ParticleName({
     if (!geom) return
     const pos = geom.attributes.position.array as Float32Array
 
-    const formed = reducedMotion || t > DURATION + STAGGER
+    const formed = reducedMotion || t > FORMED_AT
     const drift = formed ? 1 : 0
+
+    // Pulse sweeps left -> right across the resting line during the flatline.
+    const halfW = normW / 2
+    const sweepX = lerp(-halfW - 0.05, halfW + 0.05, clamp01(t / FLAT_DUR))
 
     for (let i = 0; i < count; i++) {
       const seed = seeds[i]
@@ -190,12 +228,38 @@ export function ParticleName({
       const iy = ix + 1
       const iz = ix + 2
 
-      let p = reducedMotion ? 1 : clamp01((t - seed * STAGGER) / DURATION)
-      p = easeOutCubic(p)
+      let nx: number
+      let ny: number
+      let nz: number
 
-      let nx = lerp(starts[ix], targets[ix], p)
-      let ny = lerp(starts[iy], targets[iy], p)
-      let nz = lerp(starts[iz], targets[iz], p)
+      if (reducedMotion) {
+        nx = targets[ix]
+        ny = targets[iy]
+        nz = targets[iz]
+      } else if (t < FLAT_DUR) {
+        // Phase 1 - resting flatline with an ECG spike sweeping across it.
+        const lx = targets[ix]
+        nx = lx
+        ny = (seed - 0.5) * 0.008 + qrs(lx - sweepX) * PULSE_AMP
+        nz = 0
+      } else if (t < ASSEMBLE_START) {
+        // Phase 2 - the beat pushes particles off the line into the cloud,
+        // left side first so the scatter follows the sweep.
+        const lx = targets[ix]
+        const xNorm = clamp01(lx / normW + 0.5) // 0 at left edge, 1 at right
+        const delay = xNorm * BURST_DELAY_MAX
+        const bp = easeOutCubic(clamp01((t - FLAT_DUR - delay) / BURST_DUR))
+        nx = lerp(lx, starts[ix], bp)
+        ny = lerp((seed - 0.5) * 0.008, starts[iy], bp)
+        nz = lerp(0, starts[iz], bp)
+      } else {
+        // Phase 3 - reassemble from the scattered cloud into the name.
+        let p = clamp01((t - ASSEMBLE_START - seed * STAGGER) / DURATION)
+        p = easeOutCubic(p)
+        nx = lerp(starts[ix], targets[ix], p)
+        ny = lerp(starts[iy], targets[iy], p)
+        nz = lerp(starts[iz], targets[iz], p)
+      }
 
       if (drift) {
         const ph = seed * TAU
@@ -221,7 +285,7 @@ export function ParticleName({
       g.rotation.x = lerp(g.rotation.x, targetRotX, 0.04)
     }
 
-    if (!fired.current && (reducedMotion || t > DURATION + STAGGER)) {
+    if (!fired.current && (reducedMotion || t > FORMED_AT)) {
       fired.current = true
       onFormed?.()
     }
