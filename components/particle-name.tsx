@@ -26,6 +26,8 @@ const EXPLODE_END = PULSE_END + EXPLODE_DUR
 const FORMED_AT = EXPLODE_END + ASSEMBLE_DUR + STAGGER
 
 const PULSE_AMP = 0.22 // height of the ECG spike (normalized units)
+const ECG_BEATS = 5 // number of PQRST complexes traced across the width
+const ECG_THICKNESS = 0.018 // vertical scatter so the trace reads as dots
 const HEART_BEAT = 0.16 // how much the heart swells on each beat
 const IDLE_BEAT = 0.03 // subtle idle heartbeat scale once formed
 const IDLE_CYCLE = 1.15 // seconds per idle heartbeat
@@ -370,18 +372,27 @@ export function ParticleName({
 
       const lineX = (seed - 0.5) * 2 * lineHalf
 
+      // Static ECG rhythm strip: repeating PQRST complexes across the width,
+      // with a little vertical scatter so the trace reads as distinct dots
+      // (same particle look as the heart and name) rather than a solid line.
+      const period = (2 * lineHalf) / ECG_BEATS
+      const phase = lineX - Math.round(lineX / period) * period
+      const ecgThick = starts[iz] * ECG_THICKNESS
+      const ecgY = qrs(phase) * PULSE_AMP + ecgThick
+
       if (reducedMotion) {
         nx = fx
         ny = fy
         nz = fz
       } else if (t < ECG_DUR) {
+        // Reveal the trace left-to-right; unreached dots wait on the baseline.
         nx = lineX
-        ny = (seed - 0.5) * 0.01 + qrs((lineX - sweepX) * 0.6) * PULSE_AMP
+        ny = lineX <= sweepX ? ecgY : ecgThick
         nz = 0
       } else if (t < GATHER_END) {
         const gp = easeInOutCubic(clamp01((t - ECG_DUR) / GATHER_DUR))
         nx = lerp(lineX, hearts[ix], gp)
-        ny = lerp((seed - 0.5) * 0.01, hearts[iy], gp)
+        ny = lerp(ecgY, hearts[iy], gp)
         nz = lerp(0, hearts[iz], gp)
       } else if (t < PULSE_END) {
         nx = hearts[ix] * beat
