@@ -7,21 +7,32 @@ import * as THREE from 'three'
 const LINES = ['SHAHERYAR', 'AFZAAL']
 const SAMPLE_GAP = 4 // px step when reading glyph pixels (smaller = denser)
 
-// Intro is a cardiac sequence: a resting monitor flatline, an ECG spike that
-// sweeps across and pushes the particles off the line, a brief scatter, then
-// the particles reassemble into the name.
-const FLAT_DUR = 1.0 // seconds the resting flatline holds while the pulse sweeps
-const BURST_DUR = 0.5 // seconds for a particle to leave the line into the cloud
-const BURST_DELAY_MAX = 0.3 // extra stagger so the left side scatters first
-const ASSEMBLE_START = FLAT_DUR + BURST_DUR + BURST_DELAY_MAX
-const DURATION = 2.0 // seconds for a particle to travel from cloud to letter
-const STAGGER = 0.9 // spread of per-particle assembly start delays
-const FORMED_AT = ASSEMBLE_START + DURATION + STAGGER
-const PULSE_AMP = 0.17 // height of the ECG spike in normalized units
+// Intro is a four-act cardiac sequence:
+//   1. a full-width ECG trace sweeps across the screen
+//   2. the line gathers into a filled heart
+//   3. the heart beats a couple of times
+//   4. it bursts into a particle cloud that assembles into the name
+const ECG_DUR = 2.0 // full-screen ECG sweep
+const GATHER_DUR = 0.85 // line -> heart
+const PULSE_DUR = 1.15 // heart beats in place
+const EXPLODE_DUR = 0.5 // heart -> scattered cloud
+const ASSEMBLE_DUR = 1.8 // cloud -> name
+const STAGGER = 0.8 // spread of per-particle assembly delays
+
+const GATHER_END = ECG_DUR + GATHER_DUR
+const PULSE_END = GATHER_END + PULSE_DUR
+const EXPLODE_END = PULSE_END + EXPLODE_DUR
+const FORMED_AT = EXPLODE_END + ASSEMBLE_DUR + STAGGER
+
+const PULSE_AMP = 0.22 // height of the ECG spike (normalized units)
+const HEART_BEAT = 0.16 // how much the heart swells on each beat
 const TAU = Math.PI * 2
 
 function easeOutCubic(x: number) {
   return 1 - Math.pow(1 - x, 3)
+}
+function easeInOutCubic(x: number) {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
 }
 function clamp01(x: number) {
   return x < 0 ? 0 : x > 1 ? 1 : x
@@ -30,9 +41,8 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t
 }
 
-// A localized PQRST-ish complex centered at d = 0 (d measured in normalized x
-// units). Small Q dip, tall R spike, small S dip, so the sweep clearly reads as
-// a heartbeat rather than a generic bump.
+// A localized PQRST-ish complex centered at d = 0 (d in normalized x units).
+// Small Q dip, tall R spike, small S dip, so the sweep reads as a heartbeat.
 function qrs(d: number) {
   const w = 0.03
   const u = d / w
@@ -44,10 +54,18 @@ function qrs(d: number) {
   )
 }
 
+// Two-beat envelope over p in [0,1]: a strong beat, then a lighter one.
+function heartbeat(p: number) {
+  const b1 = Math.exp(-Math.pow((p - 0.2) / 0.08, 2))
+  const b2 = Math.exp(-Math.pow((p - 0.55) / 0.08, 2)) * 0.9
+  return b1 + b2
+}
+
 type Sampled = {
   count: number
   targets: Float32Array // normalized glyph positions (x,y,z)
   starts: Float32Array // scattered cloud origin (x,y,z)
+  hearts: Float32Array // filled-heart positions (x,y,z)
   seeds: Float32Array // per-particle random 0..1 for stagger + drift phase
   normW: number
   normH: number
@@ -55,8 +73,8 @@ type Sampled = {
 
 /**
  * Rasterizes the name to an offscreen canvas, reads the glyph pixels, and turns
- * them into normalized 3D target positions. Each target gets a random start
- * point in a large surrounding cloud so the field can fly in and assemble.
+ * them into normalized 3D target positions. Each target also gets a scattered
+ * cloud origin and a position inside a filled heart for the intro sequence.
  */
 function sampleName(): Sampled {
   const W = 1300
@@ -107,6 +125,7 @@ function sampleName(): Sampled {
   const count = xs.length
   const targets = new Float32Array(count * 3)
   const starts = new Float32Array(count * 3)
+  const hearts = new Float32Array(count * 3)
   const seeds = new Float32Array(count)
 
   let minX = Infinity
@@ -138,10 +157,43 @@ function sampleName(): Sampled {
     if (ny > maxY) maxY = ny
   }
 
+  // Filled heart via the implicit curve (x^2 + y^2 - 1)^3 - x^2 y^3 <= 0,
+  // rejection-sampled so particles fill the shape, then centered and scaled.
+  const rawX = new Float32Array(count)
+  const rawY = new Float32Array(count)
+  let hMinX = Infinity
+  let hMaxX = -Infinity
+  let hMinY = Infinity
+  let hMaxY = -Infinity
+  let filled = 0
+  while (filled < count) {
+    const x = (Math.random() * 2 - 1) * 1.3
+    const y = (Math.random() * 2 - 1) * 1.5
+    const v = Math.pow(x * x + y * y - 1, 3) - x * x * Math.pow(y, 3)
+    if (v <= 0) {
+      rawX[filled] = x
+      rawY[filled] = y
+      if (x < hMinX) hMinX = x
+      if (x > hMaxX) hMaxX = x
+      if (y < hMinY) hMinY = y
+      if (y > hMaxY) hMaxY = y
+      filled++
+    }
+  }
+  const hCx = (hMinX + hMaxX) / 2
+  const hCy = (hMinY + hMaxY) / 2
+  const heartScale = 0.55 / (hMaxY - hMinY) // heart height ~0.55 normalized
+  for (let i = 0; i < count; i++) {
+    hearts[i * 3] = (rawX[i] - hCx) * heartScale
+    hearts[i * 3 + 1] = (rawY[i] - hCy) * heartScale
+    hearts[i * 3 + 2] = (Math.random() - 0.5) * 0.05
+  }
+
   return {
     count,
     targets,
     starts,
+    hearts,
     seeds,
     normW: maxX - minX,
     normH: maxY - minY,
@@ -176,12 +228,16 @@ export function ParticleName({
   const startTime = useRef<number | null>(null)
   const fired = useRef(false)
 
-  const { count, targets, starts, seeds, normW, normH } = useMemo(sampleName, [])
+  const { count, targets, starts, hearts, seeds, normW, normH } = useMemo(
+    sampleName,
+    [],
+  )
   const sprite = useMemo(makeSprite, [])
   const { viewport, pointer } = useThree()
 
-  // Live position buffer we mutate every frame. Start on the resting flatline
-  // (unless reduced motion, which drops straight to the formed name).
+  // Live position buffer we mutate every frame. Start spread along a thin line
+  // (unless reduced motion, which drops straight to the formed name). The first
+  // frame overwrites this, so it only guards against a one-frame flash.
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
@@ -191,8 +247,8 @@ export function ParticleName({
         arr[ix + 1] = targets[ix + 1]
         arr[ix + 2] = targets[ix + 2]
       } else {
-        arr[ix] = targets[ix] // spread along the name's horizontal extent
-        arr[ix + 1] = (seeds[i] - 0.5) * 0.008 // hairline jitter around y = 0
+        arr[ix] = (seeds[i] - 0.5) * 1.4
+        arr[ix + 1] = (seeds[i] - 0.5) * 0.01
         arr[ix + 2] = 0
       }
     }
@@ -218,9 +274,19 @@ export function ParticleName({
     const formed = reducedMotion || t > FORMED_AT
     const drift = formed ? 1 : 0
 
-    // Pulse sweeps left -> right across the resting line during the flatline.
-    const halfW = normW / 2
-    const sweepX = lerp(-halfW - 0.05, halfW + 0.05, clamp01(t / FLAT_DUR))
+    // Full-width resting line: how far (in normalized units) the screen edge is.
+    const lineHalf = ((viewport.width / 2) / spread) * 0.98
+    // ECG spike sweeps left -> right across the whole line during act 1.
+    const sweepX = lerp(
+      -lineHalf - 0.1,
+      lineHalf + 0.1,
+      clamp01(t / ECG_DUR),
+    )
+    // Heart swell during act 3.
+    const beat =
+      t >= GATHER_END && t < PULSE_END
+        ? 1 + HEART_BEAT * heartbeat((t - GATHER_END) / PULSE_DUR)
+        : 1
 
     for (let i = 0; i < count; i++) {
       const seed = seeds[i]
@@ -232,29 +298,37 @@ export function ParticleName({
       let ny: number
       let nz: number
 
+      const lineX = (seed - 0.5) * 2 * lineHalf
+
       if (reducedMotion) {
         nx = targets[ix]
         ny = targets[iy]
         nz = targets[iz]
-      } else if (t < FLAT_DUR) {
-        // Phase 1 - resting flatline with an ECG spike sweeping across it.
-        const lx = targets[ix]
-        nx = lx
-        ny = (seed - 0.5) * 0.008 + qrs(lx - sweepX) * PULSE_AMP
+      } else if (t < ECG_DUR) {
+        // Act 1 - full-width ECG trace with a heartbeat spike sweeping across.
+        nx = lineX
+        ny = (seed - 0.5) * 0.01 + qrs((lineX - sweepX) * 0.6) * PULSE_AMP
         nz = 0
-      } else if (t < ASSEMBLE_START) {
-        // Phase 2 - the beat pushes particles off the line into the cloud,
-        // left side first so the scatter follows the sweep.
-        const lx = targets[ix]
-        const xNorm = clamp01(lx / normW + 0.5) // 0 at left edge, 1 at right
-        const delay = xNorm * BURST_DELAY_MAX
-        const bp = easeOutCubic(clamp01((t - FLAT_DUR - delay) / BURST_DUR))
-        nx = lerp(lx, starts[ix], bp)
-        ny = lerp((seed - 0.5) * 0.008, starts[iy], bp)
-        nz = lerp(0, starts[iz], bp)
+      } else if (t < GATHER_END) {
+        // Act 2 - the line gathers inward into the filled heart.
+        const gp = easeInOutCubic(clamp01((t - ECG_DUR) / GATHER_DUR))
+        nx = lerp(lineX, hearts[ix], gp)
+        ny = lerp((seed - 0.5) * 0.01, hearts[iy], gp)
+        nz = lerp(0, hearts[iz], gp)
+      } else if (t < PULSE_END) {
+        // Act 3 - the heart beats in place.
+        nx = hearts[ix] * beat
+        ny = hearts[iy] * beat
+        nz = hearts[iz]
+      } else if (t < EXPLODE_END) {
+        // Act 4a - the heart bursts outward into the scattered cloud.
+        const ep = easeOutCubic(clamp01((t - PULSE_END) / EXPLODE_DUR))
+        nx = lerp(hearts[ix], starts[ix], ep)
+        ny = lerp(hearts[iy], starts[iy], ep)
+        nz = lerp(hearts[iz], starts[iz], ep)
       } else {
-        // Phase 3 - reassemble from the scattered cloud into the name.
-        let p = clamp01((t - ASSEMBLE_START - seed * STAGGER) / DURATION)
+        // Act 4b - the cloud reassembles into the name.
+        let p = clamp01((t - EXPLODE_END - seed * STAGGER) / ASSEMBLE_DUR)
         p = easeOutCubic(p)
         nx = lerp(starts[ix], targets[ix], p)
         ny = lerp(starts[iy], targets[iy], p)
@@ -295,10 +369,7 @@ export function ParticleName({
     <group ref={groupRef}>
       <points ref={pointsRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[positions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         </bufferGeometry>
         <pointsMaterial
           ref={matRef}
