@@ -24,7 +24,7 @@ type ChromeState = {
 }
 
 const ChromeContext = createContext<ChromeState>({
-  introPlaying: true,
+  introPlaying: false,
   setIntroPlaying: () => {},
   sidebar: null,
 })
@@ -44,8 +44,8 @@ const EDGE_OPEN = 56 // px from an edge that opens a sidebar
 const EDGE_CLOSE = 240 // px past which the open sidebar closes
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
-  // Start "playing" so the hero signature stays hidden until the intro hands off.
-  const [introPlaying, setIntroPlaying] = useState(true)
+  // Default idle; the home particle hero flips this on while it assembles.
+  const [introPlaying, setIntroPlaying] = useState(false)
   const [sidebar, setSidebar] = useState<SidebarSide>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -128,14 +128,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro, sidebar }}>
-      {/* Hand-drawn ink filter, referenced by every SignatureMark via filter: url(#ink-roughen). */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <filter id="ink-roughen" x="-5%" y="-20%" width="110%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves={1} seed={7} result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale={1.6} xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-
       {/* Desktop edge-hover sidebars */}
       {showDesktopNav && (
         <>
