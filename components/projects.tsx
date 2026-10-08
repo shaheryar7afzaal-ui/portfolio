@@ -28,6 +28,21 @@ const PROJECTS: Project[] = [
     stack: ['Django', 'SQLite', 'Bootstrap', 'Chart.js'],
   },
   {
+    name: 'AI Chat Code Runner',
+    tag: 'Chrome Extension',
+    image: '/projects/code-runner.png',
+    video: '/projects/code-runner-demo.mov',
+    alt: 'A screen recording of a code runner panel running Python inside an AI chat website and sending the output back to the chat',
+    description:
+      'A Manifest V3 Chrome extension that adds an in-browser code runner to AI chat sites. Python runs on WebAssembly in a Web Worker, JavaScript runs in a sandboxed worker, and one click sends the code and its output back to the chat.',
+    highlights: [
+      'Python via Pyodide (WebAssembly) in a dedicated Web Worker',
+      'JavaScript executed in an isolated, sandboxed worker',
+      'Site-specific DOM adapters post code and output to the chat',
+    ],
+    stack: ['JavaScript', 'Manifest V3', 'Pyodide', 'WebAssembly', 'Web Workers'],
+  },
+  {
     name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
     image: '/projects/gesture.png',
@@ -41,6 +56,22 @@ const PROJECTS: Project[] = [
       'Removes the need to break sterility mid-procedure',
     ],
     stack: ['Python', 'OpenCV', 'MediaPipe'],
+  },
+  {
+    name: 'CareGuide RAG Assistant',
+    tag: 'AI / Healthcare',
+    image: '/projects/caregiver-rag.png',
+    alt: 'A large-text chat interface answering a caregiving question in plain language with cited sources from caregiving guides',
+    description:
+      "Family caregivers are often stuck searching late at night for answers they can trust. This retrieval-augmented assistant answers their questions only from vetted caregiving guides, in plain grade-6 language, and cites the exact page every answer comes from. When it isn't sure, it says so and points them to a doctor instead of guessing.",
+    highlights: [
+      'Guides chunked and embedded into Chroma, then the top 5 passages are retrieved by cosine similarity',
+      'Safety first: emergency phrases trigger a "call 911" message before any AI call is made',
+      'Weak matches return "I don\'t know" instead of a guess, and diagnosis or medication changes are blocked',
+      'Built for accessibility with adjustable large text, read-aloud, and sources under every answer',
+      'Checked against a 10-question evaluation set to measure grounded, cited answers',
+    ],
+    stack: ['Python', 'OpenAI', 'Chroma', 'RAG', 'Streamlit'],
   },
   {
     name: "Parkinson's Assistive Device",
