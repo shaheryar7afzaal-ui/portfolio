@@ -4,8 +4,9 @@ import { Reveal } from './reveal'
 type Project = {
   name: string
   tag: string
-  image: string
-  video?: string
+  image?: string
+
+    video?: string
   alt: string
   description: string
   highlights: string[]
@@ -14,9 +15,23 @@ type Project = {
 
 const PROJECTS: Project[] = [
   {
+    name: 'Healthcare Gesture Control',
+    tag: 'Computer Vision',
+    image: '/projects/gesture.png',
+    video: '/projects/gesture-demo.mov',
+    alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
+    description:
+      'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
+    highlights: [
+      'Cursor control, clicking, scrolling, and multi-screen navigation',
+      'Sub-50ms gesture response latency',
+      'Removes the need to break sterility mid-procedure',
+    ],
+    stack: ['Python', 'OpenCV', 'MediaPipe'],
+  },
+  {
     name: 'Stock Trading Simulator',
     tag: 'Full-Stack',
-    image: '/projects/trading.png',
     alt: 'A dark-mode trading dashboard with a portfolio value chart and live ticker prices',
     description:
       'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
@@ -41,21 +56,6 @@ const PROJECTS: Project[] = [
       'Site-specific DOM adapters post code and output to the chat',
     ],
     stack: ['JavaScript', 'Manifest V3', 'Pyodide', 'WebAssembly', 'Web Workers'],
-  },
-  {
-    name: 'Healthcare Gesture Control',
-    tag: 'Computer Vision',
-    image: '/projects/gesture.png',
-    video: '/projects/gesture-demo.mov',
-    alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
-    description:
-      'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
-    highlights: [
-      'Cursor control, clicking, scrolling, and multi-screen navigation',
-      'Sub-50ms gesture response latency',
-      'Removes the need to break sterility mid-procedure',
-    ],
-    stack: ['Python', 'OpenCV', 'MediaPipe'],
   },
   {
     name: 'CareGuide RAG Assistant',
@@ -116,15 +116,15 @@ export function Projects() {
                         aria-label={project.alt}
                         className="h-auto w-full"
                       />
-                    ) : (
+                    ) : project.image ? (
                       <Image
-                        src={project.image || '/placeholder.svg'}
+                        src={project.image}
                         alt={project.alt}
                         width={1400}
                         height={1000}
                         className="h-auto w-full"
                       />
-                    )}
+                    ) : null}
                   </div>
                 </Reveal>
 
