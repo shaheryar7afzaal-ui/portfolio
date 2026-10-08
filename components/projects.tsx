@@ -60,7 +60,7 @@ const PROJECTS: Project[] = [
   {
     name: 'CareGuide RAG Assistant',
     tag: 'AI / Healthcare',
-    image: '/projects/caregiver-rag.png',
+    image: '/projects/careguide-screenshot.png',
     alt: 'A large-text chat interface answering a caregiving question in plain language with cited sources from caregiving guides',
     description:
       "Family caregivers are often stuck searching late at night for answers they can trust. This retrieval-augmented assistant answers their questions only from vetted caregiving guides, in plain grade-6 language, and cites the exact page every answer comes from. When it isn't sure, it says so and points them to a doctor instead of guessing.",
