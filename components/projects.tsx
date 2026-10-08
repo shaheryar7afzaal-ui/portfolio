@@ -5,8 +5,7 @@ type Project = {
   name: string
   tag: string
   image?: string
-
-    video?: string
+  video?: string
   alt: string
   description: string
   highlights: string[]
@@ -18,7 +17,6 @@ const PROJECTS: Project[] = [
     name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
     image: '/projects/gesture.png',
-    video: '/projects/gesture-demo.mov',
     alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
     description:
       'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
@@ -32,6 +30,8 @@ const PROJECTS: Project[] = [
   {
     name: 'Stock Trading Simulator',
     tag: 'Full-Stack',
+    video: '/projects/gesture-demo.mov',
+    image: '/projects/trading.png',
     alt: 'A dark-mode trading dashboard with a portfolio value chart and live ticker prices',
     description:
       'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
