@@ -76,8 +76,7 @@ const PROJECTS: Project[] = [
   {
     name: "Parkinson's Assistive Device",
     tag: 'Hardware / Design',
-    image: '/projects/device.png',
-    alt: 'A product render of a small handheld magnetic assistive device',
+    alt: 'A small handheld magnetic assistive device',
     description:
       "Mechanical prototyping of a magnetic assistive device to improve fine-motor accessibility for people with Parkinson's disease, taken from stakeholder pain points to measurable engineering requirements.",
     highlights: [
