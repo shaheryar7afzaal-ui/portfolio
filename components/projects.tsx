@@ -6,6 +6,7 @@ type Project = {
   tag: string
   image?: string
   video?: string
+  link?: string
   alt: string
   description: string
   highlights: string[]
@@ -56,6 +57,23 @@ const PROJECTS: Project[] = [
       'Site-specific DOM adapters post code and output to the chat',
     ],
     stack: ['JavaScript', 'Manifest V3', 'Pyodide', 'WebAssembly', 'Web Workers'],
+  },
+  {
+    name: 'Reciptor',
+    tag: 'Full-Stack',
+    image: '/projects/reciptor.png',
+    link: 'https://reciptorapp.vercel.app/login',
+    alt: 'A shopping trip screen listing grocery items with who shares each one, next to a summary of each person’s share including tax',
+    description:
+      'Splitting a group shopping trip usually ends with a messy receipt and a calculator. Reciptor is a live, shared trip where everyone adds items as they shop, and each person sees exactly what they owe, tax included, as the cart fills up.',
+    highlights: [
+      'Live, shared trips that sync across everyone’s phones in real time',
+      'Barcode scanning fills in item names automatically',
+      'Pick who shares each item; per-person totals include tax',
+      'One tap copies the payer’s e-transfer email to settle up',
+      'The trip closes itself once the payer marks everyone paid',
+    ],
+    stack: ['Next.js 16', 'Supabase', 'TypeScript', 'Realtime'],
   },
   {
     name: 'CareGuide RAG Assistant',
@@ -159,6 +177,20 @@ export function Projects() {
                         </span>
                       ))}
                     </div>
+                    {project.link ? (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group mt-8 inline-flex items-center gap-2 rounded-full border border-foreground/80 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+                      >
+                        Visit live site
+                        <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+                          {'→'}
+                        </span>
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    ) : null}
                   </div>
                 </Reveal>
               </div>
