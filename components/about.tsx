@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { Reveal, RevealGroup, RevealItem } from './reveal'
 
 const PILLARS = [
@@ -22,15 +21,7 @@ export function About() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="order-2 lg:order-1">
-            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary">
-              <Image
-                src="/about/workspace.png"
-                alt="A minimalist desk with a laptop showing code, a stethoscope, and a 3D-printed part"
-                width={1200}
-                height={1200}
-                className="h-auto w-full"
-              />
-            </div>
+            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary" />
           </Reveal>
 
           <div className="order-1 lg:order-2">
