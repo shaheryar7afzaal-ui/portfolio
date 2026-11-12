@@ -60,7 +60,6 @@ const PROJECTS: Project[] = [
     name: 'Stock Trading Simulator',
     tag: 'Full-Stack',
     video: '/projects/gesture-demo.mov',
-    image: '/projects/trading.png',
     alt: 'A dark-mode trading dashboard with a portfolio value chart and live ticker prices',
     description:
       'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
@@ -333,7 +332,6 @@ function CardMedia({ project, isActive }: { project: Project; isActive: boolean 
     return (
       <video
         src={project.video}
-        poster={project.image}
         autoPlay
         muted
         loop
