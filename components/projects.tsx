@@ -155,7 +155,7 @@ export function Projects() {
       style={{ height: `${PROJECTS.length * 85 + 15}vh` }}
     >
       <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col overflow-x-clip">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-8 md:pt-10">
+        <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between px-6 md:px-10 lg:px-16 pt-8 md:pt-10">
           <div className="flex items-center gap-5">
             <span className="h-px w-10 bg-foreground" aria-hidden="true" />
             <p className="font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">Selected work</p>
@@ -187,7 +187,7 @@ export function Projects() {
           ))}
         </div>
 
-        <div className="mx-auto w-full max-w-6xl px-6 pb-8 md:pb-10">
+        <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16 pb-8 md:pb-10">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={project.name}

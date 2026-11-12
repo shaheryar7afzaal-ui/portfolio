@@ -86,7 +86,7 @@ export function ImpactMetrics() {
 
   return (
     <section className="bg-background py-24 md:py-36">
-      <div ref={ref} className="mx-auto max-w-6xl px-6">
+      <div ref={ref} className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
         <p className="mb-16 text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">
           Measured impact
         </p>

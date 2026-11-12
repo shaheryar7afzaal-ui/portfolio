@@ -84,7 +84,7 @@ export function Hero() {
 
   return (
     <section className="flex min-h-dvh flex-col justify-end pb-10 pt-24 md:pb-12">
-      <div className="mx-auto w-full max-w-5xl px-6">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
         <motion.div
           {...fadeIn(0)}
           className="flex items-center justify-between gap-6 text-sm text-muted-foreground"
@@ -132,13 +132,18 @@ export function Hero() {
         </h1>
       </div>
 
-      <svg
+      {/* Clip-path reveal instead of pathLength: with a stretched viewBox and
+          non-scaling-stroke, dash-based drawing stops short on wide windows. */}
+      <motion.svg
         viewBox="0 0 1000 100"
         preserveAspectRatio="none"
         aria-hidden="true"
         className="mt-8 h-14 w-full text-foreground md:h-20"
+        initial={still ? false : { clipPath: 'inset(0 100% 0 0)' }}
+        animate={{ clipPath: 'inset(0 0% 0 0)' }}
+        transition={{ duration: DRAW_MS / 1000, ease: [0.65, 0, 0.35, 1] }}
       >
-        <motion.path
+        <path
           d={ECG_PATH}
           fill="none"
           stroke="currentColor"
@@ -146,13 +151,10 @@ export function Hero() {
           strokeLinejoin="round"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          initial={still ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: DRAW_MS / 1000, ease: [0.65, 0, 0.35, 1] }}
         />
-      </svg>
+      </motion.svg>
 
-      <div className="mx-auto mt-8 flex w-full max-w-5xl flex-col gap-8 px-6 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto mt-8 flex w-full max-w-[1920px] flex-col gap-8 px-6 md:px-10 lg:px-16 md:flex-row md:items-end md:justify-between">
         <motion.p
           {...fadeIn(0.08)}
           className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground"

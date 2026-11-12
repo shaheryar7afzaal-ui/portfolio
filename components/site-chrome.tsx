@@ -57,7 +57,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           introPlaying ? 'pointer-events-none' : ''
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between px-6 md:px-10 lg:px-16">
           <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
             Shaheryar Afzaal
           </Link>

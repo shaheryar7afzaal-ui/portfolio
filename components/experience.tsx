@@ -56,7 +56,7 @@ const ROLES: Role[] = [
 export function Experience() {
   return (
     <section id="experience" className="scroll-mt-24 bg-background py-28 md:py-44">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
         <SectionHeading kicker="Experience" title="Where I've worked" className="mb-16" />
 
         <ul className="flex max-w-4xl flex-col divide-y divide-border">

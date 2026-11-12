@@ -19,7 +19,7 @@ const PILLARS = [
 export function About() {
   return (
     <section id="about" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="order-2 lg:order-1">
             <div className="relative overflow-hidden rounded-lg border border-border bg-secondary" />

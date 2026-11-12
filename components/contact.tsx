@@ -42,7 +42,7 @@ export function Contact() {
         </Reveal>
       </div>
 
-      <footer className="mx-auto mt-28 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-border px-6 pt-10 text-sm text-muted-foreground md:flex-row">
+      <footer className="mx-auto mt-28 flex max-w-[1920px] flex-col items-center justify-between gap-2 border-t border-border px-6 md:px-10 lg:px-16 pt-10 text-sm text-muted-foreground md:flex-row">
         <span>{new Date().getFullYear()} Shaheryar Afzaal</span>
         <span>Biomedical Engineering, University of Waterloo</span>
       </footer>

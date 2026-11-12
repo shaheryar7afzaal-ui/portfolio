@@ -27,7 +27,7 @@ const CREDENTIALS = [
 export function Skills() {
   return (
     <section id="skills" className="scroll-mt-24 bg-background py-28 md:py-44">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
         <SectionHeading kicker="Capabilities" title="The tools I reach for." className="mb-20" />
 
         <div className="grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
