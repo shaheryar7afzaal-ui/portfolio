@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 const START = 0.04
@@ -13,7 +13,13 @@ const SPADE = '\u2660\uFE0E'
 
 export function CardSwipe({ children, revealed }: { children: ReactNode; revealed: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
+  const prefersReduced = useReducedMotion()
+  // The server can't know the user's motion preference, so the first client render must match
+  // the server output. Reduced-motion styles only apply after mount; the DOM structure never changes.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const reduce = mounted && prefersReduced === true
+
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
   const edge = useTransform(scrollYProgress, [START, END], [-30, 130])
@@ -25,50 +31,47 @@ export function CardSwipe({ children, revealed }: { children: ReactNode; reveale
   )
   const y = useTransform(scrollYProgress, [START, (START + END) / 2, END], ['3dvh', '-2dvh', '3dvh'])
   const rotate = useTransform(scrollYProgress, [START, END], [TILT_DEG - 3, TILT_DEG + 3])
-
-  if (reduce) {
-    return (
-      <>
-        {children}
-        {revealed}
-      </>
-    )
-  }
+  const fade = useTransform(scrollYProgress, [START, END], [1, 0])
+  const fadePointer = useTransform(fade, (o) => (o < 0.05 ? 'none' : 'auto'))
 
   return (
     <>
-    <div ref={ref} className="relative z-10 h-[200dvh] pointer-events-none">
-      <div className="sticky top-0 h-dvh overflow-hidden">
-        <motion.div
-          style={{ clipPath }}
-          className="pointer-events-auto h-full bg-background [&>section]:h-full [&>section]:min-h-0"
-        >
-          {children}
-        </motion.div>
-
-        <motion.div
-          aria-hidden="true"
-          style={{ x }}
-          className="pointer-events-none absolute left-0 top-1/2"
-        >
+      <div ref={ref} className="pointer-events-none relative z-10 h-[200dvh]">
+        <div className="sticky top-0 h-dvh overflow-hidden">
           <motion.div
-            style={{ y, rotate }}
-            className="relative flex h-[74dvh] -translate-x-1/2 -translate-y-1/2 flex-col justify-between rounded-2xl border border-border bg-foreground p-5 text-background shadow-2xl aspect-[5/7]"
+            style={
+              reduce
+                ? { opacity: fade, pointerEvents: fadePointer }
+                : { clipPath }
+            }
+            className="pointer-events-auto h-full bg-background [&>section]:h-full [&>section]:min-h-0"
           >
-            <span className="flex flex-col items-start font-medium leading-none">
-              <span className="text-3xl">A</span>
-              <span className="mt-1 text-2xl">{SPADE}</span>
-            </span>
-            <span className="self-center text-[18dvh] leading-none">{SPADE}</span>
-            <span className="flex rotate-180 flex-col items-start font-medium leading-none">
-              <span className="text-3xl">A</span>
-              <span className="mt-1 text-2xl">{SPADE}</span>
-            </span>
+            {children}
           </motion.div>
-        </motion.div>
+
+          <motion.div
+            aria-hidden="true"
+            style={{ x, display: reduce ? 'none' : undefined }}
+            className="pointer-events-none absolute left-0 top-1/2"
+          >
+            <motion.div
+              style={{ y, rotate }}
+              className="relative flex aspect-[5/7] h-[74dvh] -translate-x-1/2 -translate-y-1/2 flex-col justify-between rounded-2xl border border-border bg-foreground p-5 text-background shadow-2xl"
+            >
+              <span className="flex flex-col items-start font-medium leading-none">
+                <span className="text-3xl">A</span>
+                <span className="mt-1 text-2xl">{SPADE}</span>
+              </span>
+              <span className="self-center text-[18dvh] leading-none">{SPADE}</span>
+              <span className="flex rotate-180 flex-col items-start font-medium leading-none">
+                <span className="text-3xl">A</span>
+                <span className="mt-1 text-2xl">{SPADE}</span>
+              </span>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
-    </div>
-    <div className="relative z-0 -mt-[100dvh]">{revealed}</div>
+      <div className="relative z-0 -mt-[100dvh]">{revealed}</div>
     </>
   )
 }
