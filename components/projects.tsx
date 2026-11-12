@@ -108,7 +108,7 @@ const PROJECTS: Project[] = [
 
 export function Projects() {
   return (
-    <section id="work" data-chapter="light" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
+    <section id="work" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
       <div className="mx-auto max-w-6xl px-6">
         <SectionHeadingLocal />
 
@@ -121,7 +121,7 @@ export function Projects() {
                 className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20"
               >
                 <Reveal className={reversed ? 'lg:order-2' : ''}>
-                  <div className="relative overflow-hidden rounded-3xl border border-border shadow-2xl shadow-black/10">
+                  <div className="relative overflow-hidden rounded-lg border border-border bg-secondary">
                     {project.video ? (
                       <video
                         src={project.video}

@@ -7,7 +7,6 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), 'Geist Mono Fallback', ui-monospace, monospace;
-  --font-script: var(--font-great-vibes), 'Brush Script MT', cursive;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -49,76 +48,48 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Minimal monochrome: white paper, black ink, one gray for secondary text, one hairline gray. */
 :root {
-  color-scheme: dark;
-
-  /* Near-monochrome premium palette. Cool-tinted near-black base, off-white ink. */
-  --background: oklch(0.15 0.006 240);
-  --foreground: oklch(0.96 0.003 240);
-  --card: oklch(0.19 0.007 240);
-  --card-foreground: oklch(0.96 0.003 240);
-  --popover: oklch(0.19 0.007 240);
-  --popover-foreground: oklch(0.96 0.003 240);
-
-  /* On dark chapters the accent is a bright off-white (buttons read light on dark) */
-  --primary: oklch(0.95 0.003 240);
-  --primary-foreground: oklch(0.17 0.006 240);
-
-  --secondary: oklch(0.24 0.008 240);
-  --secondary-foreground: oklch(0.96 0.003 240);
-  --muted: oklch(0.23 0.007 240);
-  --muted-foreground: oklch(0.66 0.01 240);
-  --accent: oklch(0.86 0.004 240);
-  --accent-foreground: oklch(0.17 0.006 240);
-
-  --destructive: oklch(0.63 0.2 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.86 0.004 240);
-
-  --chart-1: oklch(0.86 0.004 240);
-  --chart-2: oklch(0.7 0.008 240);
-  --chart-3: oklch(0.66 0.012 240);
-  --chart-4: oklch(0.5 0.01 240);
-  --chart-5: oklch(0.35 0.008 240);
-
-  --radius: 0.75rem;
-
-  --sidebar: oklch(0.19 0.007 240);
-  --sidebar-foreground: oklch(0.96 0.003 240);
-  --sidebar-primary: oklch(0.95 0.003 240);
-  --sidebar-primary-foreground: oklch(0.17 0.006 240);
-  --sidebar-accent: oklch(0.24 0.008 240);
-  --sidebar-accent-foreground: oklch(0.96 0.003 240);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.86 0.004 240);
-}
-
-/* Light "chapter" - flips semantic tokens so children using bg-background / text-foreground invert. */
-[data-chapter='light'] {
   color-scheme: light;
 
-  --background: oklch(0.97 0.002 240);
-  --foreground: oklch(0.2 0.006 240);
-  --card: oklch(0.99 0.001 240);
-  --card-foreground: oklch(0.2 0.006 240);
-  --popover: oklch(0.99 0.001 240);
-  --popover-foreground: oklch(0.2 0.006 240);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
 
-  /* On light chapters the accent is a near-black (dark buttons on light bg) */
-  --primary: oklch(0.22 0.006 240);
-  --primary-foreground: oklch(0.97 0.002 240);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(1 0 0);
 
-  --secondary: oklch(0.93 0.003 240);
-  --secondary-foreground: oklch(0.2 0.006 240);
-  --muted: oklch(0.93 0.003 240);
-  --muted-foreground: oklch(0.48 0.008 240);
-  --accent: oklch(0.3 0.006 240);
-  --accent-foreground: oklch(0.97 0.002 240);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.145 0 0);
 
-  --border: oklch(0.2 0.02 240 / 12%);
-  --input: oklch(0.2 0.02 240 / 16%);
-  --ring: oklch(0.3 0.006 240);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
+  --ring: oklch(0.145 0 0);
+
+  --chart-1: oklch(0.145 0 0);
+  --chart-2: oklch(0.35 0 0);
+  --chart-3: oklch(0.48 0 0);
+  --chart-4: oklch(0.7 0 0);
+  --chart-5: oklch(0.91 0 0);
+
+  --radius: 0.5rem;
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.145 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.91 0 0);
+  --sidebar-ring: oklch(0.145 0 0);
 }
 
 @layer base {
@@ -136,21 +107,10 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  body {
-    /* smooth cross-chapter transitions when tokens flip */
-    transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
   ::selection {
     background: var(--foreground);
     color: var(--background);
   }
-}
-
-/* Frosted glass surface used sparingly for nav + floating cards */
-.glass {
-  background: color-mix(in oklch, var(--background) 62%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
 @media (prefers-reduced-motion: reduce) {

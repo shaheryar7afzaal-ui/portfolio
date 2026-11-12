@@ -1,32 +1,19 @@
 'use client'
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
-
-type SidebarSide = 'left' | 'right' | null
 
 type ChromeState = {
-  /** True while the per-navigation intro overlay is playing (scroll locked, nav hidden). */
+  /** True while the home intro is playing (scroll locked, header hidden). */
   introPlaying: boolean
   setIntroPlaying: (playing: boolean) => void
-  /** Which edge sidebar is open, so the hero name can squeeze away from it. */
-  sidebar: SidebarSide
 }
 
 const ChromeContext = createContext<ChromeState>({
   introPlaying: false,
   setIntroPlaying: () => {},
-  sidebar: null,
 })
 
 export function useChrome() {
@@ -34,252 +21,117 @@ export function useChrome() {
 }
 
 const LINKS = [
-  { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ]
 
-const EDGE_OPEN = 56 // px from an edge that opens a sidebar
-const EDGE_CLOSE = 240 // px past which the open sidebar closes
+const EASE = [0.16, 1, 0.3, 1] as const
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
-  // Default idle; the home particle hero flips this on while it assembles.
   const [introPlaying, setIntroPlaying] = useState(false)
-  const [sidebar, setSidebar] = useState<SidebarSide>(null)
-  const [isMobile, setIsMobile] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const pathname = usePathname()
 
-  const sidebarRef = useRef<SidebarSide>(null)
-  const closeTimer = useRef<number | undefined>(undefined)
-  sidebarRef.current = sidebar
-
-  // Track viewport class so we can swap edge-hover for a tap-to-open menu.
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px), (pointer: coarse)')
-    const update = () => setIsMobile(mq.matches)
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [])
-
-  // Lock scroll while the intro plays.
-  useEffect(() => {
-    document.body.style.overflow = introPlaying ? 'hidden' : ''
+    document.body.style.overflow = introPlaying || menuOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [introPlaying])
+  }, [introPlaying, menuOpen])
 
-  // Close any open menu/sidebar when an intro starts (i.e. on navigation).
   useEffect(() => {
-    if (introPlaying) {
-      setSidebar(null)
-      setMenuOpen(false)
-    }
-  }, [introPlaying])
-
-  // Edge-hover detection (desktop only, and only once the intro is done).
-  useEffect(() => {
-    if (introPlaying || isMobile) return
-
-    const scheduleClose = () => {
-      if (closeTimer.current) return
-      closeTimer.current = window.setTimeout(() => {
-        setSidebar(null)
-        closeTimer.current = undefined
-      }, 120)
-    }
-    const cancelClose = () => {
-      if (closeTimer.current) {
-        window.clearTimeout(closeTimer.current)
-        closeTimer.current = undefined
-      }
-    }
-
-    const onMove = (e: MouseEvent) => {
-      const w = window.innerWidth
-      const x = e.clientX
-      const current = sidebarRef.current
-      if (x <= EDGE_OPEN) {
-        cancelClose()
-        if (current !== 'left') setSidebar('left')
-      } else if (x >= w - EDGE_OPEN) {
-        cancelClose()
-        if (current !== 'right') setSidebar('right')
-      } else if (current === 'left' && x > EDGE_CLOSE) {
-        scheduleClose()
-      } else if (current === 'right' && x < w - EDGE_CLOSE) {
-        scheduleClose()
-      }
-    }
-
-    window.addEventListener('mousemove', onMove, { passive: true })
-    return () => {
-      window.removeEventListener('mousemove', onMove)
-      cancelClose()
-    }
-  }, [introPlaying, isMobile])
+    setMenuOpen(false)
+  }, [pathname])
 
   const setIntro = useCallback((playing: boolean) => setIntroPlaying(playing), [])
 
-  const showDesktopNav = !introPlaying && !isMobile
-  const showMobileNav = !introPlaying && isMobile
-
   return (
-    <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro, sidebar }}>
-      {/* Desktop edge-hover sidebars */}
-      {showDesktopNav && (
-        <>
-          <EdgeHint side="left" />
-          <EdgeHint side="right" />
-          <AnimatePresence>
-            {sidebar && (
-              <EdgeSidebar
-                key={sidebar}
-                side={sidebar}
-                onNavigate={() => setSidebar(null)}
-              />
-            )}
-          </AnimatePresence>
-        </>
-      )}
+    <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro }}>
+      <motion.header
+        initial={false}
+        animate={{ opacity: introPlaying ? 0 : 1, y: introPlaying ? -8 : 0 }}
+        transition={{ duration: 0.6, ease: EASE }}
+        className={`fixed inset-x-0 top-0 z-50 bg-background/85 backdrop-blur-md ${
+          introPlaying ? 'pointer-events-none' : ''
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
+            Shaheryar Afzaal
+          </Link>
 
-      {/* Mobile hamburger + slide-in menu */}
-      {showMobileNav && (
-        <>
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="flex items-center gap-8">
+              {LINKS.map((link) => {
+                const active = pathname === link.href
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`text-sm transition-colors hover:text-foreground ${
+                        active ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
           <button
             type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className="glass fixed right-4 top-4 z-[70] flex size-11 items-center justify-center rounded-full border border-border text-foreground"
+            className="relative z-[60] -mr-2 p-2 text-sm text-foreground md:hidden"
           >
-            <Menu className="size-5" />
+            {menuOpen ? 'Close' : 'Menu'}
           </button>
-          <AnimatePresence>
-            {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
-          </AnimatePresence>
-        </>
-      )}
+        </div>
+      </motion.header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            aria-label="Mobile"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[55] flex flex-col justify-center bg-background px-6 md:hidden"
+          >
+            <ul className="flex flex-col gap-2">
+              {[{ href: '/', label: 'Home' }, ...LINKS].map((link, i) => {
+                const active = pathname === link.href
+                return (
+                  <motion.li
+                    key={link.href}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.04 + i * 0.05, duration: 0.4, ease: EASE }}
+                  >
+                    <Link
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`block py-2 text-5xl font-medium tracking-tighter ${
+                        active ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </motion.li>
+                )
+              })}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
 
       {children}
     </ChromeContext.Provider>
-  )
-}
-
-function EdgeHint({ side }: { side: 'left' | 'right' }) {
-  return (
-    <motion.span
-      aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 0.35 }}
-      transition={{ delay: 0.4, duration: 1 }}
-      className={`fixed top-1/2 z-40 h-16 w-1 -translate-y-1/2 rounded-full bg-muted-foreground ${
-        side === 'left' ? 'left-1.5' : 'right-1.5'
-      }`}
-    />
-  )
-}
-
-function EdgeSidebar({
-  side,
-  onNavigate,
-}: {
-  side: 'left' | 'right'
-  onNavigate: () => void
-}) {
-  const pathname = usePathname()
-
-  return (
-    <motion.nav
-      aria-label="Primary"
-      initial={{ x: side === 'left' ? '-100%' : '100%' }}
-      animate={{ x: 0 }}
-      exit={{ x: side === 'left' ? '-100%' : '100%' }}
-      transition={{ type: 'spring', stiffness: 340, damping: 34 }}
-      className={`glass fixed top-0 z-[60] flex h-dvh w-72 flex-col justify-center border-border ${
-        side === 'left' ? 'left-0 border-r' : 'right-0 border-l'
-      }`}
-    >
-      <ul className="flex flex-col gap-2 px-10">
-        {LINKS.map((link, i) => {
-          const active = pathname === link.href
-          return (
-            <motion.li
-              key={link.href}
-              initial={{ opacity: 0, x: side === 'left' ? -16 : 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.08 + i * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Link
-                href={link.href}
-                onClick={onNavigate}
-                aria-current={active ? 'page' : undefined}
-                className={`block py-2 text-3xl font-medium tracking-tight transition-colors hover:text-foreground ${
-                  active ? 'text-foreground' : 'text-foreground/50'
-                }`}
-              >
-                {link.label}
-              </Link>
-            </motion.li>
-          )
-        })}
-      </ul>
-      <span className="absolute bottom-8 left-10 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-        Shaheryar Afzaal
-      </span>
-    </motion.nav>
-  )
-}
-
-function MobileMenu({ onClose }: { onClose: () => void }) {
-  const pathname = usePathname()
-
-  return (
-    <motion.nav
-      aria-label="Primary"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-[80] flex flex-col bg-background px-8"
-    >
-      <div className="flex h-20 items-center justify-between">
-        <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Menu</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="flex size-11 items-center justify-center rounded-full border border-border text-foreground"
-        >
-          <X className="size-5" />
-        </button>
-      </div>
-      <ul className="flex flex-1 flex-col justify-center gap-4">
-        {LINKS.map((link, i) => {
-          const active = pathname === link.href
-          return (
-            <motion.li
-              key={link.href}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Link
-                href={link.href}
-                onClick={onClose}
-                aria-current={active ? 'page' : undefined}
-                className={`block py-2 text-5xl font-medium tracking-tight transition-colors ${
-                  active ? 'text-foreground' : 'text-foreground/60'
-                }`}
-              >
-                {link.label}
-              </Link>
-            </motion.li>
-          )
-        })}
-      </ul>
-    </motion.nav>
   )
 }

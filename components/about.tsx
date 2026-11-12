@@ -18,11 +18,11 @@ const PILLARS = [
 
 export function About() {
   return (
-    <section id="about" data-chapter="light" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
+    <section id="about" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="order-2 lg:order-1">
-            <div className="relative overflow-hidden rounded-3xl border border-border shadow-xl shadow-black/5">
+            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary">
               <Image
                 src="/about/workspace.png"
                 alt="A minimalist desk with a laptop showing code, a stethoscope, and a 3D-printed part"
@@ -57,7 +57,7 @@ export function About() {
           </div>
         </div>
 
-        <RevealGroup className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
+        <RevealGroup className="mt-20 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
           {PILLARS.map((p) => (
             <RevealItem key={p.title} className="bg-background p-8">
               <h3 className="text-lg font-medium">{p.title}</h3>

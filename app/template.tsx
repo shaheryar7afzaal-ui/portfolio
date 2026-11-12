@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 
 // Re-mounts on every navigation, giving each route a calm fade-in. The home
-// route runs its own particle-name assembly on top of this.
+// route runs its own ECG-line intro on top of this.
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <motion.div

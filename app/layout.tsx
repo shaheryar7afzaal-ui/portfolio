@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Great_Vibes, Noto_Naskh_Arabic } from 'next/font/google'
+import { Geist, Geist_Mono, Noto_Naskh_Arabic } from 'next/font/google'
 import { SiteChrome } from '@/components/site-chrome'
 import './globals.css'
 
@@ -12,12 +12,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-geist-mono',
-})
-
-const greatVibes = Great_Vibes({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-great-vibes',
 })
 
 const notoNaskhArabic = Noto_Naskh_Arabic({
@@ -51,8 +45,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0a0d10' }],
+  colorScheme: 'light',
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({
@@ -63,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${greatVibes.variable} ${notoNaskhArabic.variable} bg-background`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoNaskhArabic.variable} bg-background`}
     >
       <body className="font-sans antialiased">
         <SiteChrome>{children}</SiteChrome>
