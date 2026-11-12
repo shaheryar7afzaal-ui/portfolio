@@ -89,8 +89,9 @@ const PROJECTS: Project[] = [
   {
     name: 'Reciptor',
     tag: 'Full-Stack',
-    link: 'https://reciptorapp.vercel.app/login',
-    alt: 'A shopping trip screen listing grocery items with who shares each one, next to a summary of each person’s share including tax',
+  link: 'https://reciptorapp.vercel.app/login',
+  image: '/projects/reciptor-trips.png',
+  alt: 'The Reciptor trips screen in dark mode, listing shared Walmart shopping trips by date with open and closed status badges and a New trip button',
     description:
       'Splitting a group shopping trip usually ends with a messy receipt and a calculator. Reciptor is a live, shared trip where everyone adds items as they shop, and each person sees exactly what they owe, tax included, as the cart fills up.',
     highlights: [
