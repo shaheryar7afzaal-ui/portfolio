@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
+import { ScrollTicks } from '@/components/scroll-ticks'
 
 type ChromeState = {
   /** True while the home intro is playing (scroll locked, header hidden). */
@@ -130,6 +131,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </motion.nav>
         )}
       </AnimatePresence>
+
+      <ScrollTicks hidden={introPlaying || menuOpen} />
 
       {children}
     </ChromeContext.Provider>

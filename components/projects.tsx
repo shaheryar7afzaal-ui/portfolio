@@ -61,7 +61,6 @@ const PROJECTS: Project[] = [
   {
     name: 'Reciptor',
     tag: 'Full-Stack',
-    image: '/projects/reciptor.png',
     link: 'https://reciptorapp.vercel.app/login',
     alt: 'A shopping trip screen listing grocery items with who shares each one, next to a summary of each person’s share including tax',
     description:

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useChrome } from '@/components/site-chrome'
 
@@ -24,6 +24,52 @@ const beat = (c: number) =>
     `Q ${c + 38} ${BASELINE - 14} ${c + 52} ${BASELINE}`,
   ].join(' ')
 const ECG_PATH = `M 0 ${BASELINE} ${[170, 520, 850].map(beat).join(' ')} L 1000 ${BASELINE}`
+
+const NAME_WORDS = ['Shaheryar', 'Afzaal']
+const LETTER_OFFSET = [0, NAME_WORDS[0].length]
+const EASE_IN = [0.7, 0, 0.84, 0] as const
+
+const letter: Variants = {
+  hidden: { y: '110%', opacity: 1, filter: 'blur(0px)' },
+  shown: (i: number) => ({
+    y: '0%',
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: { duration: 0.85, ease: EASE, delay: i * 0.028 },
+  }),
+  gone: (i: number) => ({
+    y: '-70%',
+    opacity: 0,
+    filter: 'blur(10px)',
+    transition: { duration: 0.45, ease: EASE_IN, delay: i * 0.018 },
+  }),
+}
+
+const reducedLetter: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.3 } },
+  gone: { opacity: 0, transition: { duration: 0.3 } },
+}
+
+const urdu: Variants = {
+  hidden: {
+    clipPath: 'inset(-30% 0% -30% 100%)',
+    opacity: 0,
+    filter: 'blur(8px)',
+    transition: { duration: 0.45, ease: EASE_IN },
+  },
+  shown: {
+    clipPath: 'inset(-30% 0% -30% 0%)',
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: { duration: 1, ease: EASE, delay: 0.38 },
+  },
+}
+
+const reducedUrdu: Variants = {
+  hidden: { opacity: 0, transition: { duration: 0.3 } },
+  shown: { opacity: 1, transition: { duration: 0.3, delay: 0.3 } },
+}
 
 type Phase = 'draw' | 'name' | 'done'
 
@@ -99,44 +145,42 @@ export function Hero() {
         <h1
           onDoubleClick={toggleLang}
           onTouchEnd={handleTouchEnd}
-          className="mt-8 cursor-default select-none font-medium tracking-tighter text-foreground"
+          className="mt-8 grid cursor-default select-none font-medium tracking-tighter text-foreground"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            {lang === 'en' ? (
-              <motion.span
-                key="en"
-                className="block text-[clamp(3.5rem,13.5vw,11.5rem)] leading-[0.88]"
-                exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}
-              >
-                {['Shaheryar', 'Afzaal'].map((word, i) => (
-                  <span key={word} className="block overflow-hidden pb-[0.06em]">
-                    <motion.span
-                      className="block"
-                      initial={reduce ? false : { y: '110%' }}
-                      animate={showName ? { y: '0%' } : { y: '110%' }}
-                      transition={{ duration: 0.9, ease: EASE, delay: i * 0.09 }}
-                    >
-                      {word}
-                    </motion.span>
-                  </span>
+          <span
+            aria-hidden={lang !== 'en'}
+            className="block text-[clamp(3.5rem,13.5vw,11.5rem)] leading-[0.88] [grid-area:1/1]"
+          >
+            {NAME_WORDS.map((word, w) => (
+              <span key={word} className="block overflow-hidden pb-[0.06em]">
+                {word.split('').map((char, c) => (
+                  <motion.span
+                    key={c}
+                    className="inline-block"
+                    custom={LETTER_OFFSET[w] + c}
+                    variants={reduce ? reducedLetter : letter}
+                    initial={reduce ? 'shown' : 'hidden'}
+                    animate={!showName ? 'hidden' : lang === 'en' ? 'shown' : 'gone'}
+                  >
+                    {char}
+                  </motion.span>
                 ))}
-              </motion.span>
-            ) : (
-              <motion.span
-                key="ur"
-                lang="ur"
-                dir="rtl"
-                className="block py-4 text-right text-[clamp(3rem,11vw,9rem)] leading-[1.35] tracking-normal"
-                style={{ fontFamily: 'var(--font-urdu), serif' }}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}
-                transition={{ duration: 0.5, ease: EASE }}
-              >
-                شاہریار افضال
-              </motion.span>
-            )}
-          </AnimatePresence>
+              </span>
+            ))}
+          </span>
+
+          <motion.span
+            lang="ur"
+            dir="rtl"
+            aria-hidden={lang !== 'ur'}
+            className="block self-center whitespace-nowrap text-right text-[clamp(3rem,11vw,9rem)] leading-[1.35] tracking-normal [grid-area:1/1]"
+            style={{ fontFamily: 'var(--font-urdu), serif' }}
+            initial={false}
+            animate={lang === 'ur' ? 'shown' : 'hidden'}
+            variants={reduce ? reducedUrdu : urdu}
+          >
+            شاہریار افضال
+          </motion.span>
         </h1>
       </div>
 
