@@ -112,7 +112,7 @@ export function Hero() {
             {NAME_WORDS.map((word, w) => (
               <span
                 key={word}
-                className={`block overflow-hidden pb-[0.06em] ${w === 1 ? 'text-right' : ''}`}
+                className="block overflow-hidden pb-[0.06em]"
               >
                 {word.split('').map((char, c) => (
                   <motion.span
