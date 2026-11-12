@@ -58,38 +58,67 @@ function buildHand(): Px[][] {
   return out
 }
 
-const TONE: Record<Exclude<Px, '.'>, string> = {
-  '#': 'fill-foreground',
-  x: 'fill-muted-foreground',
-  o: 'fill-chart-4',
-  '*': 'fill-border',
+type Tone = Exclude<Px, '.'>
+
+const TONE: Record<Tone, string> = {
+  '#': 'text-foreground',
+  x: 'text-muted-foreground',
+  o: 'text-chart-4',
+  '*': 'text-muted-foreground/50',
 }
 
-// Merge horizontal runs of the same tone so the hand is ~200 rects instead of ~1000.
-const RUNS = buildHand().flatMap((row, y) => {
-  const runs: { x: number; y: number; w: number; c: Exclude<Px, '.'> }[] = []
-  let x = 0
-  while (x < W) {
-    const c = row[x]
-    let end = x + 1
-    while (end < W && row[end] === c) end++
-    if (c !== '.') runs.push({ x, y, w: end - x, c })
-    x = end
-  }
-  return runs
-})
+const GLYPHS: Record<Tone, string> = {
+  '#': '%%%#%',
+  x: 'xx%xt',
+  o: 'ttxtt%',
+  '*': 'iii:t',
+}
+
+// Monospace cells are ~0.6x as wide as they are tall, so sample the pixel grid more densely across.
+const ROWS = 80
+const CHAR_ASPECT = 0.6
+const ROW_STEP = H / ROWS
+const COLS = Math.round(W / (ROW_STEP * CHAR_ASPECT))
+
+const LINES = (() => {
+  const grid = buildHand()
+  return Array.from({ length: ROWS }, (_, r) => {
+    const runs: { tone: Tone | null; text: string }[] = []
+    for (let c = 0; c < COLS; c++) {
+      const px = grid[Math.floor(r * ROW_STEP)]?.[Math.floor(c * ROW_STEP * CHAR_ASPECT)] ?? '.'
+      const tone = px === '.' ? null : px
+      const set = tone ? GLYPHS[tone] : ' '
+      const ch = set[(r * 31 + c * 17 + ((r * c) % 7)) % set.length]
+      const last = runs[runs.length - 1]
+      if (last && last.tone === tone) last.text += ch
+      else runs.push({ tone, text: ch })
+    }
+    return runs
+  })
+})()
+
+const FONT_DVH = 110 / ROWS
 
 function PixelHand() {
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      shapeRendering="crispEdges"
-      className="h-[110dvh] w-auto drop-shadow-2xl"
+    <pre
+      className="select-none font-mono leading-none tracking-normal"
+      style={{ fontSize: `${FONT_DVH}dvh` }}
     >
-      {RUNS.map((r) => (
-        <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} className={TONE[r.c]} />
+      {LINES.map((runs, r) => (
+        <div key={r}>
+          {runs.map((run, i) =>
+            run.tone ? (
+              <span key={i} className={TONE[run.tone]}>
+                {run.text}
+              </span>
+            ) : (
+              <span key={i}>{run.text}</span>
+            ),
+          )}
+        </div>
       ))}
-    </svg>
+    </pre>
   )
 }
 
