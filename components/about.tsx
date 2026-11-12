@@ -1,4 +1,5 @@
 import { Reveal, RevealGroup, RevealItem } from './reveal'
+import { Typewriter } from './typewriter'
 
 const PILLARS = [
   {
@@ -26,21 +27,25 @@ export function About() {
 
           <div className="order-1 lg:order-2">
             <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">About</p>
-            <Reveal>
-              <h2 className="mt-5 text-balance text-4xl font-medium leading-[1.05] tracking-tight md:text-5xl">
-                I build for the domains I actually understand.
-              </h2>
-            </Reveal>
+            <Typewriter
+              text={"Hi, I'm Shaheryar."}
+              className="mt-5 text-4xl font-medium leading-[1.05] tracking-tight md:text-5xl"
+            />
             <Reveal delay={0.05}>
-              <div className="mt-6 space-y-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+              <div className="mt-6 flex flex-col gap-5 text-pretty text-lg leading-relaxed text-muted-foreground">
                 <p>
                   {
-                    "I'm a Biomedical Engineering student at the University of Waterloo, but I spend most of my time writing software. What makes me useful isn't only that I can build. It's that I understand the people and constraints I build for."
+                    "I'm a Biomedical Engineering student at the University of Waterloo, and I like building things whose impact I can actually see in the real world."
                   }
                 </p>
                 <p className="text-foreground">
                   {
-                    'That has meant giving doctors hours back each day, turning messy notes into clean clinical documentation with AI, and helping researchers scale models toward billions of sensors.'
+                    "I work where health tech, robotics, and machine learning meet. Lately I've been especially drawn to physical AI: getting intelligent systems off the screen and into the world, where they can move, sense, and help people. My long-term goal is to build medical technology that reaches people at scale."
+                  }
+                </p>
+                <p>
+                  {
+                    "When I'm not building, you'll probably find me on the ice or the golf course. I'm a lifelong Raptors fan and, for better or worse, a Buffalo Bills fan. I'm also one of three siblings. My sister is in dental school at Tufts in Boston, so healthcare runs in the family."
                   }
                 </p>
               </div>
