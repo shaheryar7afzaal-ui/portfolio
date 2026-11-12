@@ -107,7 +107,7 @@ export function Hero() {
           </span>
         </motion.div>
 
-        <h1 className="mt-8 font-medium tracking-tighter text-foreground">
+        <h1 className="mt-8 font-serif font-normal tracking-tight text-foreground">
           <span className="block text-[clamp(3rem,11vw,8.5rem)] leading-[0.88]">
             {NAME_WORDS.map((word, w) => (
               <span key={word} className="block overflow-hidden pb-[0.06em]">
