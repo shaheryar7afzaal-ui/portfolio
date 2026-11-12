@@ -118,19 +118,6 @@ const PROJECTS: Project[] = [
     ],
     stack: ['Python', 'OpenAI', 'Chroma', 'RAG', 'Streamlit'],
   },
-  {
-    name: "Parkinson's Assistive Device",
-    tag: 'Hardware / Design',
-    alt: 'A small handheld magnetic assistive device',
-    description:
-      "Mechanical prototyping of a magnetic assistive device to improve fine-motor accessibility for people with Parkinson's disease, taken from stakeholder pain points to measurable engineering requirements.",
-    highlights: [
-      'Wearable and handheld concepts iterated in SolidWorks',
-      'Evaluated magnet strength, ergonomics, and user force',
-      'Requirements set via benchmarking, SWOT, and QFD',
-    ],
-    stack: ['SolidWorks', 'User-Centered Design', 'Usability Testing'],
-  },
 ]
 
 const LAST = PROJECTS.length - 1
