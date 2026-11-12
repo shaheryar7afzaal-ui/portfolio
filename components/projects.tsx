@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
+import { Trophy } from 'lucide-react'
 import {
   AnimatePresence,
   motion,
@@ -23,9 +24,25 @@ type Project = {
   description: string
   highlights: string[]
   stack: string[]
+  award?: string
 }
 
 const PROJECTS: Project[] = [
+  {
+    name: 'Aside',
+    tag: 'AI / Accessibility',
+    video: '/projects/aside.mp4',
+    award: 'Winner, Best Use of Gemini API, BioHacks 2026',
+    alt: 'A screen recording of a voice-driven teaching whiteboard turning live speech and slide annotations into study notes',
+    description:
+      'A voice-driven teaching whiteboard for educators with limited hand mobility (e.g. ALS) that turns live speech, PDFs and annotations into study notes.',
+    highlights: [
+      'Built the Gemini backend in FastAPI, using structured outputs to clean up live transcripts and compile notes, with model fallback and quota-aware retries',
+      'Integrated ElevenLabs Scribe v2 for real-time transcription and linked the speech by timestamp to the annotated regions of the slides',
+      'Set up the Supabase backend (Postgres, Realtime, Storage) and deployed on Vercel, so students can follow along live with a join code',
+    ],
+    stack: ['React', 'TypeScript', 'FastAPI', 'Gemini API', 'ElevenLabs', 'Supabase'],
+  },
   {
     name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
@@ -196,6 +213,12 @@ export function Projects() {
               className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-12"
             >
               <div className="flex max-w-2xl flex-col gap-3">
+                {project.award ? (
+                  <p className="inline-flex items-center gap-1.5 self-start font-mono text-[11px] uppercase tracking-[0.2em] text-foreground">
+                    <Trophy className="size-3.5" aria-hidden="true" />
+                    {project.award}
+                  </p>
+                ) : null}
                 <p className="text-pretty text-sm leading-relaxed text-muted-foreground md:text-base">
                   {project.description}
                 </p>
@@ -297,6 +320,16 @@ function Card({
       style={{ x, y: '-50%', rotateY, scale, z, opacity, zIndex, transformStyle: 'preserve-3d' }}
     >
       <CardMedia project={project} isActive={isActive} />
+
+      {project.award ? (
+        <span
+          title={project.award}
+          className="pointer-events-none absolute right-3 top-3 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
+        >
+          <Trophy className="size-3.5" aria-hidden="true" />
+          <span className="sr-only">{project.award}</span>
+        </span>
+      ) : null}
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-5 pb-5 pt-16 md:px-7 md:pb-6">
         <span className="font-mono text-[11px] text-white/70">{pad(index + 1)}</span>
