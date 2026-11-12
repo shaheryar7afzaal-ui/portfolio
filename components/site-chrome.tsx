@@ -22,8 +22,8 @@ export function useChrome() {
 }
 
 const LINKS = [
-  { href: '/work', label: 'Work' },
-  { href: '/about', label: 'About' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/projects', label: 'Projects' },
   { href: '/contact', label: 'Contact' },
 ]
 
@@ -57,7 +57,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           introPlaying ? 'pointer-events-none' : ''
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
           <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
             Shaheryar Afzaal
           </Link>

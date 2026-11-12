@@ -103,6 +103,7 @@
 
 @layer base {
   html {
+    font-size: 87.5%;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;

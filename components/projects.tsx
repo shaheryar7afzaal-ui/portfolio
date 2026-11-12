@@ -17,7 +17,6 @@ const PROJECTS: Project[] = [
   {
     name: 'Healthcare Gesture Control',
     tag: 'Computer Vision',
-    image: '/projects/gesture.png',
     alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
     description:
       'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
