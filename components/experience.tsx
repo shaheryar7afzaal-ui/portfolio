@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
 import { SectionHeading } from './section-heading'
 import { Reveal } from './reveal'
@@ -5,6 +6,7 @@ import { Reveal } from './reveal'
 type Role = {
   org: string
   monogram: string
+  logo?: string
   href?: string
   title: string
   period: string
@@ -15,8 +17,19 @@ type Role = {
 
 const ROLES: Role[] = [
   {
+    org: 'Baycrest',
+    monogram: 'B',
+    logo: '/logos/baycrest.png',
+    title: 'Software Engineer',
+    period: 'Incoming',
+    location: 'Toronto, ON',
+    summary: 'Joining Baycrest, a global leader in aging and brain health',
+    points: [],
+  },
+  {
     org: 'Doctor Inbox & Galt Health',
     monogram: 'DI',
+    logo: '/logos/dr-inbox.png',
     title: 'Software Engineering Intern',
     period: '2026 - Present',
     location: 'Cambridge / Waterloo, ON',
@@ -30,6 +43,7 @@ const ROLES: Role[] = [
   {
     org: 'FIU EPSi Lab',
     monogram: 'FIU',
+    logo: '/logos/fiu.png',
     title: 'AI/ML Research Assistant',
     period: '2026',
     location: 'Miami, FL',
@@ -66,12 +80,22 @@ export function Experience() {
                 <details className="group">
                 <summary className="flex cursor-pointer list-none flex-col gap-6 py-10 outline-none focus-visible:ring-2 focus-visible:ring-foreground md:py-12 [&::-webkit-details-marker]:hidden">
                   <div className="flex items-start gap-5">
-                    <div
-                      aria-hidden="true"
-                      className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold tracking-tight text-primary-foreground"
-                    >
-                      {role.monogram}
-                    </div>
+                    {role.logo ? (
+                      <Image
+                        src={role.logo}
+                        alt=""
+                        width={56}
+                        height={56}
+                        className="size-14 shrink-0 rounded-xl border border-border object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold tracking-tight text-primary-foreground"
+                      >
+                        {role.monogram}
+                      </div>
+                    )}
 
                     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:justify-between">
                       <div className="flex flex-col gap-1">
@@ -103,6 +127,7 @@ export function Experience() {
 
                   <div className="flex items-end justify-between gap-6">
                     <p className="text-pretty text-lg leading-relaxed text-foreground/80">{role.summary}</p>
+                    {role.points.length > 0 && (
                     <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors group-hover:text-foreground">
                       <span className="group-open:hidden">Show details</span>
                       <span className="hidden group-open:inline">Hide details</span>
@@ -110,6 +135,7 @@ export function Experience() {
                         {'+'}
                       </span>
                     </span>
+                    )}
                   </div>
                 </summary>
                 <ul className="-mt-4 flex flex-col gap-3 pb-10 md:pb-12">
