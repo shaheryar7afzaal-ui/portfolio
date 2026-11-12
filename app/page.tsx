@@ -1,11 +1,13 @@
 import { Hero } from '@/components/hero'
 import { About } from '@/components/about'
+import { CardSwipe } from '@/components/card-swipe'
 
 export default function HomePage() {
   return (
     <main className="min-h-dvh bg-background text-foreground">
-      <Hero />
-      <About />
+      <CardSwipe revealed={<About />}>
+        <Hero />
+      </CardSwipe>
     </main>
   )
 }
