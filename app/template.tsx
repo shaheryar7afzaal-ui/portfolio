@@ -1,15 +1,16 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
-// Re-mounts on every navigation, giving each route a calm fade-in. The home
-// route runs its own ECG-line intro on top of this.
+// Re-mounts on every navigation. Kept short and subtle so it reads as one
+// clean settle rather than competing with each section's own reveal.
 export default function Template({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion()
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

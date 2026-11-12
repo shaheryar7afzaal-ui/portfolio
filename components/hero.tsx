@@ -43,13 +43,20 @@ const reducedLetter: Variants = {
 
 type Phase = 'draw' | 'name' | 'done'
 
+// Client-only flag (only ever set inside an effect) so the intro plays on the
+// first visit and returning to Home via the nav shows the finished hero.
+let introPlayed = false
+
 export function Hero() {
   const { setIntroPlaying } = useChrome()
   const reduce = useReducedMotion()
-  const [phase, setPhase] = useState<Phase>('draw')
+  const [skip] = useState(() => introPlayed)
+  const [phase, setPhase] = useState<Phase>(skip ? 'done' : 'draw')
+  const still = skip || reduce
 
   useEffect(() => {
-    if (reduce) {
+    introPlayed = true
+    if (still) {
       setPhase('done')
       return
     }
@@ -64,13 +71,13 @@ export function Hero() {
       clearTimeout(toDone)
       setIntroPlaying(false)
     }
-  }, [reduce, setIntroPlaying])
+  }, [still, setIntroPlaying])
 
   const showName = phase !== 'draw'
   const done = phase === 'done'
 
   const fadeIn = (delay = 0) => ({
-    initial: { opacity: 0, y: 10 },
+    initial: skip ? false : { opacity: 0, y: 10 },
     animate: done ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 },
     transition: { duration: 0.7, ease: EASE, delay },
   })
@@ -110,7 +117,7 @@ export function Hero() {
                     className="inline-block"
                     custom={LETTER_OFFSET[w] + c}
                     variants={reduce ? reducedLetter : letter}
-                    initial={reduce ? 'shown' : 'hidden'}
+                    initial={still ? 'shown' : 'hidden'}
                     animate={showName ? 'shown' : 'hidden'}
                   >
                     {char}
@@ -136,7 +143,7 @@ export function Hero() {
           strokeLinejoin="round"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          initial={reduce ? false : { pathLength: 0 }}
+          initial={still ? false : { pathLength: 0 }}
           animate={{ pathLength: 1 }}
           transition={{ duration: DRAW_MS / 1000, ease: [0.65, 0, 0.35, 1] }}
         />
