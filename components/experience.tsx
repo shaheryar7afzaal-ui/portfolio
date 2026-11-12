@@ -63,7 +63,8 @@ export function Experience() {
           {ROLES.map((role) => (
             <li key={role.org}>
               <Reveal>
-                <article className="flex flex-col gap-6 py-10 md:py-12">
+                <details className="group">
+                <summary className="flex cursor-pointer list-none flex-col gap-6 py-10 outline-none focus-visible:ring-2 focus-visible:ring-foreground md:py-12 [&::-webkit-details-marker]:hidden">
                   <div className="flex items-start gap-5">
                     <div
                       aria-hidden="true"
@@ -100,22 +101,25 @@ export function Experience() {
                     </div>
                   </div>
 
-                  <p className="text-pretty text-lg leading-relaxed text-foreground/80">{role.summary}</p>
-
-                  <details className="group">
-                    <summary className="w-fit cursor-pointer list-none text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground [&::-webkit-details-marker]:hidden">
+                  <div className="flex items-end justify-between gap-6">
+                    <p className="text-pretty text-lg leading-relaxed text-foreground/80">{role.summary}</p>
+                    <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors group-hover:text-foreground">
                       <span className="group-open:hidden">Show details</span>
                       <span className="hidden group-open:inline">Hide details</span>
-                    </summary>
-                    <ul className="mt-5 flex flex-col gap-3">
-                      {role.points.map((point) => (
-                        <li key={point} className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </article>
+                      <span aria-hidden="true" className="inline-block transition-transform duration-300 group-open:rotate-45">
+                        {'+'}
+                      </span>
+                    </span>
+                  </div>
+                </summary>
+                <ul className="-mt-4 flex flex-col gap-3 pb-10 md:pb-12">
+                  {role.points.map((point) => (
+                    <li key={point} className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                </details>
               </Reveal>
             </li>
           ))}
