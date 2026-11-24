@@ -13,7 +13,7 @@ export function OffTheClock() {
         <div className="lg:col-span-7 lg:pt-12">
           <p className="text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl">
             {
-              "I'm from Kincardine, a really small town in Ontario, where I love hanging out at the beach and playing golf with friends. I played hockey my whole life, my favourite artist is Drake, and I'm a huge Buffalo Bills fan. Josh Allen is my GOAT. My mom is a dentist and my dad is an engineer at Bruce Power, a nuclear power plant. My sister is following in my mom's footsteps and is currently in dental school in Boston."
+              "I'm from Kincardine, a really small town in Ontario, where I love hanging out at the beach and playing golf with friends. I played hockey my whole life, my favourite artist is Drake, and I'm a huge Buffalo Bills fan. Josh Allen is my GOAT. My mom is a dentist and my dad is an engineer at Bruce Power, a nuclear power plant. My sister is following in my mom's footsteps and is currently in dental school in Boston, though I still hate the Patriots."
             }
           </p>
         </div>
