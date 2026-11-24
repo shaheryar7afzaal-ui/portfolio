@@ -43,11 +43,6 @@ export function About() {
                     "I work where health tech, robotics, and machine learning meet. Lately I've been especially drawn to physical AI: getting intelligent systems off the screen and into the world, where they can move, sense, and help people. My long-term goal is to build medical technology that reaches people at scale."
                   }
                 </p>
-                <p>
-                  {
-                    "When I'm not building, you'll probably find me on the ice or the golf course. I'm a lifelong Raptors fan and, for better or worse, a Buffalo Bills fan. I'm also one of three siblings. My sister is in dental school at Tufts in Boston, so healthcare runs in the family."
-                  }
-                </p>
               </div>
             </Reveal>
           </div>
