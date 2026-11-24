@@ -20,19 +20,18 @@ export function About() {
   return (
     <section id="about" className="scroll-mt-24 bg-background py-28 text-foreground md:py-44">
       <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
-        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-          <Reveal className="order-2 lg:order-1">
-            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary" />
-          </Reveal>
-
-          <div className="order-1 lg:order-2">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
             <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">About</p>
             <Typewriter
               text={"Hi, I'm Shaheryar."}
-              className="mt-5 text-4xl font-medium leading-[1.05] tracking-tight md:text-5xl"
+              className="mt-5 text-4xl font-medium leading-[1.05] tracking-tight md:text-6xl lg:text-7xl"
             />
+          </div>
+
+          <div className="lg:col-span-7 lg:pt-12">
             <Reveal delay={0.05}>
-              <div className="mt-6 flex flex-col gap-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+              <div className="flex flex-col gap-5 text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl">
                 <p>
                   {
                     "I'm a Biomedical Engineering student at the University of Waterloo, and I like building things whose impact I can actually see in the real world."
