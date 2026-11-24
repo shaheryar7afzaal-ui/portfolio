@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 const START = 0.04
 const END = 0.82
@@ -164,6 +164,155 @@ function AsciiFace({ lines, className }: { lines: Run[][]; className?: string })
   )
 }
 
+const STORY =
+  "This card started on a movie night. My roommates and I were watching Now You See Me 2, and during the scene where a single playing card slips past security, I had a thought: how cool would it be if a website moved like that? One card sweeping across the page, wiping it clean to reveal what's underneath. So I built it."
+
+const TYPE_MS = 22
+
+function useTyped(text: string, active: boolean, instant: boolean) {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (!active) {
+      setCount(0)
+      return
+    }
+    if (instant) {
+      setCount(text.length)
+      return
+    }
+    const id = window.setInterval(() => {
+      setCount((n) => {
+        if (n >= text.length) {
+          window.clearInterval(id)
+          return n
+        }
+        return n + 1
+      })
+    }, TYPE_MS)
+    return () => window.clearInterval(id)
+  }, [text, active, instant])
+  return text.slice(0, count)
+}
+
+function wrap(text: string, width: number) {
+  const lines: string[] = []
+  let line = ''
+  for (const word of text.split(' ')) {
+    if (line && (line + ' ' + word).length > width) {
+      lines.push(line)
+      line = word
+    } else line = line ? `${line} ${word}` : word
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+const BOX_WIDTH = 44
+const STORY_LINES = wrap(STORY, BOX_WIDTH)
+
+function StoryOverlay({
+  origin,
+  instant,
+  onClose,
+}: {
+  origin: { x: number; y: number }
+  instant: boolean
+  onClose: () => void
+}) {
+  const typed = useTyped(STORY, true, instant)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeRef.current?.focus()
+    const root = document.documentElement
+    const prev = root.style.overflow
+    root.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  let remaining = typed.length
+  const shown = STORY_LINES.map((line, i) => {
+    const take = Math.max(0, Math.min(line.length, remaining))
+    remaining -= take + (i < STORY_LINES.length - 1 ? 1 : 0)
+    return line.slice(0, take)
+  })
+  const done = typed.length >= STORY.length
+  const cursorLine = done ? -1 : shown.findIndex((s, i) => s.length < STORY_LINES[i].length)
+  const rule = `+${'-'.repeat(BOX_WIDTH + 2)}+`
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="The story behind the card"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center overflow-hidden bg-background/95 px-4"
+    >
+      <motion.div
+        aria-hidden="true"
+        initial={instant ? false : { scale: 0.35, opacity: 0 }}
+        animate={{ scale: 2.4, opacity: 0.12 }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformOrigin: `${origin.x}px ${origin.y}px` }}
+        className="pointer-events-none fixed inset-0 flex items-center justify-center"
+      >
+        <AsciiFace lines={FRONT} />
+      </motion.div>
+
+      <motion.div
+        initial={instant ? false : { scale: 0.92, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: instant ? 0 : 0.35, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="relative max-w-full overflow-x-auto"
+      >
+        <p className="sr-only">{STORY}</p>
+        <pre
+          aria-hidden="true"
+          className="font-mono text-[11px] leading-relaxed text-foreground sm:text-sm"
+        >
+          <span className="text-muted-foreground">{rule}</span>
+          {'\n'}
+          <span className="text-muted-foreground">{'| '}</span>
+          <span className="text-chart-4">{'♠ A  '}</span>
+          <span>{'the story behind the card'.padEnd(BOX_WIDTH - 5)}</span>
+          <span className="text-muted-foreground">{' |'}</span>
+          {'\n'}
+          <span className="text-muted-foreground">{rule}</span>
+          {'\n'}
+          {STORY_LINES.map((full, i) => (
+            <span key={i}>
+              <span className="text-muted-foreground">{'| '}</span>
+              {shown[i]}
+              {i === cursorLine && <span className="animate-pulse text-chart-4">{'█'}</span>}
+              {' '.repeat(BOX_WIDTH - shown[i].length - (i === cursorLine ? 1 : 0))}
+              <span className="text-muted-foreground">{' |'}</span>
+              {'\n'}
+            </span>
+          ))}
+          <span className="text-muted-foreground">{rule}</span>
+        </pre>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          className="mt-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+        >
+          {'[ click anywhere or press esc ]'}
+        </button>
+      </motion.div>
+    </motion.div>
+  )
+}
+
 export function CardSwipe({ children, revealed }: { children: ReactNode; revealed: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const prefersReduced = useReducedMotion()
@@ -172,6 +321,8 @@ export function CardSwipe({ children, revealed }: { children: ReactNode; reveale
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const reduce = mounted && prefersReduced === true
+  const [story, setStory] = useState<{ x: number; y: number } | null>(null)
+  const closeStory = useCallback(() => setStory(null), [])
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
@@ -195,21 +346,28 @@ export function CardSwipe({ children, revealed }: { children: ReactNode; reveale
           </motion.div>
 
           <motion.div
-            aria-hidden="true"
             style={{ x, display: reduce ? 'none' : undefined }}
             className="pointer-events-none absolute left-0 top-1/2 [perspective:1600px]"
           >
-            <motion.div
+            <motion.button
+              type="button"
+              aria-label="Reveal the story behind the card"
+              onClick={(e) => setStory({ x: e.clientX, y: e.clientY })}
               style={{ rotateZ, rotateY, transformStyle: 'preserve-3d' }}
-              className="relative -translate-x-1/2 -translate-y-1/2"
+              className="pointer-events-auto relative block -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-none"
             >
-              <AsciiFace lines={FRONT} />
-              <AsciiFace lines={BACK} className="absolute inset-0 [transform:rotateY(180deg)]" />
-            </motion.div>
+              <span aria-hidden="true">
+                <AsciiFace lines={FRONT} />
+                <AsciiFace lines={BACK} className="absolute inset-0 [transform:rotateY(180deg)]" />
+              </span>
+            </motion.button>
           </motion.div>
         </div>
       </div>
       <div className="relative z-0 -mt-[100dvh]">{revealed}</div>
+      <AnimatePresence>
+        {story && <StoryOverlay origin={story} instant={reduce} onClose={closeStory} />}
+      </AnimatePresence>
     </>
   )
 }
