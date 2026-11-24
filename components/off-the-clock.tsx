@@ -7,7 +7,7 @@ export function OffTheClock() {
         <div className="lg:col-span-5">
           <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">Off the clock</p>
           <h2 id="off-the-clock" className="mt-5 text-balance text-3xl font-medium leading-tight tracking-tight md:text-5xl">
-            On the ice, on the course, or with the people in these photos.
+            About me
           </h2>
         </div>
         <div className="lg:col-span-7 lg:pt-12">
