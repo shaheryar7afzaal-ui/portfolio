@@ -1,4 +1,4 @@
-import { EMAIL, SOCIAL_LINKS } from '@/lib/links'
+import { EMAIL } from '@/lib/links'
 
 export function SiteFooter() {
   return (
@@ -8,26 +8,9 @@ export function SiteFooter() {
           {'© '}
           {new Date().getFullYear()} Shaheryar Afzaal
         </p>
-        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <li>
-            <a href={`mailto:${EMAIL}`} className="text-foreground underline-offset-4 hover:underline">
-              {EMAIL}
-            </a>
-          </li>
-          {SOCIAL_LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground underline-offset-4 hover:underline"
-              >
-                {link.label}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <a href={`mailto:${EMAIL}`} className="text-foreground underline-offset-4 hover:underline">
+          {EMAIL}
+        </a>
       </div>
     </footer>
   )
