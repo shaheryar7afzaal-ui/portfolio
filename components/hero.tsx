@@ -102,13 +102,15 @@ export function Hero() {
                 ease: 'easeOut',
               }}
             />
-            <span className="hidden sm:inline">Open to co-op &amp; new-grad roles</span>
-            <span className="sm:hidden">Open to roles</span>
+            <span>Open to Summer 2027 co-op</span>
           </span>
         </motion.div>
 
-        <h1 className="mt-8 font-serif font-normal tracking-tight text-foreground">
-          <span className="block text-[clamp(3.5rem,min(22vw,28vh),15rem)] leading-[0.88]">
+        <h1
+          aria-label="Shaheryar Afzaal"
+          className="mt-8 font-serif font-normal tracking-tight text-foreground"
+        >
+          <span aria-hidden="true" className="block text-[clamp(3.5rem,min(22vw,28vh),15rem)] leading-[0.88]">
             {NAME_WORDS.map((word, w) => (
               <span
                 key={word}

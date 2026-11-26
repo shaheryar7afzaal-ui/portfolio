@@ -4,24 +4,38 @@ import { Reveal } from './reveal'
 const GROUPS = [
   {
     label: 'Languages',
-    items: ['Python', 'JavaScript', 'C++', 'SQL', 'HTML', 'CSS'],
+    items: ['Python', 'TypeScript', 'JavaScript', 'C++', 'SQL'],
   },
   {
-    label: 'Frameworks & Tools',
-    items: ['Django', 'REST APIs', 'OpenAI API', 'Ollama', 'Google ADK', 'OpenCV', 'MediaPipe', 'pytest'],
+    label: 'Frameworks',
+    items: [
+      'Django',
+      'FastAPI',
+      'React',
+      'Next.js',
+      'Supabase',
+      'scikit-learn',
+      'MNE',
+      'pyRiemann',
+      'Flower',
+      'OpenCV',
+      'MediaPipe',
+    ],
   },
   {
-    label: 'Focus Areas',
-    items: ['Full-Stack Development', 'Machine Learning', 'Computer Vision', 'Signal Processing', 'Algorithms'],
+    label: 'AI / LLM',
+    items: ['OpenAI and Gemini APIs', 'Google ADK', 'Ollama'],
+  },
+  {
+    label: 'Tools & Infra',
+    items: ['Git', 'Docker', 'Linux', 'AWS', 'Databricks', 'MLflow', 'pytest'],
   },
 ]
 
 const CREDENTIALS = [
   "President's Scholarship, University of Waterloo",
-  'Mobile App Development, Circuit Stream x University of Toronto',
+  'Best Use of Gemini API, BioHacks 2026',
   'TCPS2: Ethical Conduct for Research (Government of Canada)',
-  'The Ultimate MySQL Bootcamp, Udemy',
-  'Full-Stack Web Development Bootcamp 2026, Udemy',
 ]
 
 export function Skills() {

@@ -20,11 +20,27 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
 })
 
+const DESCRIPTION =
+  'Waterloo Biomedical Engineering student building healthcare software, AI systems, and full-stack applications. Open to Summer 2027 co-op.'
+
 export const metadata: Metadata = {
-  title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
-  description:
-    'Waterloo Biomedical Engineer building healthcare software, AI systems, and full-stack applications. Portfolio, experience, and selected projects.',
+  title: {
+    default: 'Shaheryar Afzaal, Biomedical & Software Engineer',
+    template: '%s | Shaheryar Afzaal',
+  },
+  description: DESCRIPTION,
   generator: 'v0.app',
+  openGraph: {
+    type: 'website',
+    title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
+    description: DESCRIPTION,
+    siteName: 'Shaheryar Afzaal',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
+    description: DESCRIPTION,
+  },
   icons: {
     icon: [
       {

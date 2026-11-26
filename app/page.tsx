@@ -1,7 +1,7 @@
 import { Hero } from '@/components/hero'
 import { About } from '@/components/about'
 import { CardSwipe } from '@/components/card-swipe'
-import { Polaroids } from '@/components/polaroids'
+import { SelectedWork } from '@/components/selected-work'
 import { OffTheClock } from '@/components/off-the-clock'
 
 export default function HomePage() {
@@ -10,7 +10,7 @@ export default function HomePage() {
       <CardSwipe revealed={<About />}>
         <Hero />
       </CardSwipe>
-      <Polaroids />
+      <SelectedWork />
       <OffTheClock />
     </main>
   )

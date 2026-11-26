@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Trophy } from 'lucide-react'
+import { GITHUB_URL } from '@/lib/links'
 import {
   AnimatePresence,
   motion,
@@ -19,7 +20,9 @@ type Project = {
   tag: string
   image?: string
   video?: string
+  poster?: string
   link?: string
+  repo?: string
   alt: string
   description: string
   highlights: string[]
@@ -35,7 +38,7 @@ const PROJECTS: Project[] = [
     award: 'Winner, Best Use of Gemini API, BioHacks 2026',
     alt: 'A screen recording of a voice-driven teaching whiteboard turning live speech and slide annotations into study notes',
     description:
-      'A voice-driven teaching whiteboard for educators with limited hand mobility (e.g. ALS) that turns live speech, PDFs and annotations into study notes.',
+      'A voice-driven teaching whiteboard for educators with limited hand mobility (e.g. ALS) that turns live speech, PDFs and annotations into study notes. Won Best Use of Gemini API at BioHacks 2026.',
     highlights: [
       'Built the Gemini backend in FastAPI, using structured outputs to clean up live transcripts and compile notes, with model fallback and quota-aware retries',
       'Integrated ElevenLabs Scribe v2 for real-time transcription and linked the speech by timestamp to the annotated regions of the slides',
@@ -44,37 +47,10 @@ const PROJECTS: Project[] = [
     stack: ['React', 'TypeScript', 'FastAPI', 'Gemini API', 'ElevenLabs', 'Supabase'],
   },
   {
-    name: 'Healthcare Gesture Control',
-    tag: 'Computer Vision',
-    alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
-    description:
-      'A real-time computer-vision application enabling fully hands-free computer interaction through hand-gesture recognition, built to remove physical input devices from sterile clinical environments.',
-    highlights: [
-      'Cursor control, clicking, scrolling, and multi-screen navigation',
-      'Sub-50ms gesture response latency',
-      'Removes the need to break sterility mid-procedure',
-    ],
-    stack: ['Python', 'OpenCV', 'MediaPipe'],
-  },
-  {
-    name: 'Stock Trading Simulator',
-    tag: 'Full-Stack',
-    video: '/projects/gesture-demo.mov',
-    alt: 'A dark-mode trading dashboard with a portfolio value chart and live ticker prices',
-    description:
-      'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
-    highlights: [
-      'Real-time pricing via the Yahoo Finance API',
-      '10+ dynamic pages with live charting and analytics',
-      'Relational database architecture for transactions',
-    ],
-    stack: ['Django', 'SQLite', 'Bootstrap', 'Chart.js'],
-  },
-  {
     name: 'AI Chat Code Runner',
     tag: 'Chrome Extension',
-    image: '/projects/code-runner.png',
-    video: '/projects/code-runner-demo.mov',
+    video: '/projects/code-runner-demo.mp4',
+    poster: '/projects/code-runner-demo-poster.jpg',
     alt: 'A screen recording of a code runner panel running Python inside an AI chat website and sending the output back to the chat',
     description:
       'A Manifest V3 Chrome extension that adds an in-browser code runner to AI chat sites. Python runs on WebAssembly in a Web Worker, JavaScript runs in a sandboxed worker, and one click sends the code and its output back to the chat.',
@@ -86,35 +62,32 @@ const PROJECTS: Project[] = [
     stack: ['JavaScript', 'Manifest V3', 'Pyodide', 'WebAssembly', 'Web Workers'],
   },
   {
-    name: 'Reciptor',
-    tag: 'Full-Stack',
-  link: 'https://reciptorapp.vercel.app/login',
-  image: '/projects/reciptor-trips.png',
-  alt: 'The Reciptor trips screen in dark mode, listing shared Walmart shopping trips by date with open and closed status badges and a New trip button',
-    description:
-      'Splitting a group shopping trip usually ends with a messy receipt and a calculator. Reciptor is a live, shared trip where everyone adds items as they shop, and each person sees exactly what they owe, tax included, as the cart fills up.',
-    highlights: [
-      'Live, shared trips that sync across everyone’s phones in real time',
-      'Barcode scanning fills in item names automatically',
-      'Pick who shares each item; per-person totals include tax',
-      'One tap copies the payer’s e-transfer email to settle up',
-      'The trip closes itself once the payer marks everyone paid',
-    ],
-    stack: ['Next.js 16', 'Supabase', 'TypeScript', 'Realtime'],
-  },
-  {
     name: 'CareGuide RAG Assistant',
     tag: 'AI / Healthcare',
+    image: '/projects/careguide-screenshot.png',
+    alt: 'The CareGuide assistant answering a caregiving question in plain language with cited source pages listed below the answer',
     description:
-      "Family caregivers are often stuck searching late at night for answers they can trust. This retrieval-augmented assistant answers their questions only from vetted caregiving guides, in plain grade-6 language, and cites the exact page every answer comes from. When it isn't sure, it says so and points them to a doctor instead of guessing.",
+      "A retrieval-augmented assistant that answers family caregivers' questions only from vetted caregiving guides, in plain grade-6 language, citing the exact page. When it isn't sure, it says so and points them to a doctor. Checked against a 10-question evaluation set.",
     highlights: [
       'Guides chunked and embedded into Chroma, then the top 5 passages are retrieved by cosine similarity',
       'Safety first: emergency phrases trigger a "call 911" message before any AI call is made',
       'Weak matches return "I don\'t know" instead of a guess, and diagnosis or medication changes are blocked',
-      'Built for accessibility with adjustable large text, read-aloud, and sources under every answer',
-      'Checked against a 10-question evaluation set to measure grounded, cited answers',
     ],
     stack: ['Python', 'OpenAI', 'Chroma', 'RAG', 'Streamlit'],
+  },
+  {
+    name: 'Healthcare Gesture Control',
+    tag: 'Computer Vision',
+    image: '/projects/gesture.png',
+    alt: 'A hand with a wireframe skeleton overlay showing computer-vision hand tracking',
+    description:
+      'Real-time hand-gesture recognition for fully hands-free cursor control, clicking, scrolling and multi-screen navigation, so clinicians never break sterility mid-procedure. Sub-50 ms gesture response latency.',
+    highlights: [
+      'Cursor control, clicking, scrolling, and multi-screen navigation',
+      'Sub-50 ms gesture response latency',
+      'Removes the need to break sterility mid-procedure',
+    ],
+    stack: ['Python', 'OpenCV', 'MediaPipe'],
   },
 ]
 
@@ -220,18 +193,24 @@ export function Projects() {
               </div>
 
               <div className="flex shrink-0 items-center gap-3">
+                <a
+                  href={project.repo ?? GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-full border border-foreground px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Code
+                  <span className="sr-only">{` for ${project.name} (opens in a new tab)`}</span>
+                </a>
                 {project.link ? (
                   <a
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 rounded-full border border-foreground px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+                    className="inline-flex items-center rounded-full border border-foreground px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
                   >
-                    Visit live site
-                    <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-                      {'→'}
-                    </span>
-                    <span className="sr-only">(opens in a new tab)</span>
+                    Live
+                    <span className="sr-only">{` ${project.name} site (opens in a new tab)`}</span>
                   </a>
                 ) : null}
                 <NavButton label="Previous project" disabled={active === 0} onClick={() => goTo(active - 1)}>
@@ -332,6 +311,7 @@ function CardMedia({ project, isActive }: { project: Project; isActive: boolean 
     return (
       <video
         src={project.video}
+        poster={project.poster}
         autoPlay
         muted
         loop
@@ -346,7 +326,7 @@ function CardMedia({ project, isActive }: { project: Project; isActive: boolean 
     return (
       <Image
         src={project.image}
-        alt=""
+        alt={project.alt}
         fill
         sizes="(max-width: 768px) 72vw, 760px"
         className="object-cover object-top"

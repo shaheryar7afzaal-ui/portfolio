@@ -347,7 +347,7 @@ export function CardSwipe({ children, revealed }: { children: ReactNode; reveale
 
           <motion.div
             style={{ x, display: reduce ? 'none' : undefined }}
-            className="pointer-events-none absolute left-0 top-1/2 [perspective:1600px]"
+            className="pointer-events-none absolute left-0 top-1/2 hidden [perspective:1600px] sm:block"
           >
             <motion.button
               type="button"

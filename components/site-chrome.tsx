@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTicks } from '@/components/scroll-ticks'
+import { SiteFooter } from '@/components/site-footer'
+import { SOCIAL_LINKS } from '@/lib/links'
 
 type ChromeState = {
   /** True while the home intro is playing (scroll locked, header hidden). */
@@ -80,6 +82,20 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   </li>
                 )
               })}
+              <li aria-hidden="true" className="h-4 w-px bg-border" />
+              {SOCIAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
 
@@ -128,6 +144,20 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 )
               })}
             </ul>
+            <ul className="mt-10 flex flex-wrap gap-6">
+              {SOCIAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-base text-foreground underline underline-offset-4"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -135,6 +165,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <ScrollTicks hidden={introPlaying || menuOpen} />
 
       {children}
+      <SiteFooter />
     </ChromeContext.Provider>
   )
 }

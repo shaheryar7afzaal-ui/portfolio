@@ -7,6 +7,7 @@ const EASE = [0.16, 1, 0.3, 1] as const
 
 type Metric = {
   value: number
+  decimals?: number
   prefix?: string
   suffix?: string
   label: string
@@ -14,10 +15,10 @@ type Metric = {
 }
 
 const METRICS: Metric[] = [
-  { value: 3, suffix: 'B', label: 'Sensors targeted', sub: 'Federated learning scale-up for NextEra / FPL' },
-  { value: 30, suffix: '%+', label: 'Less documentation time', sub: 'AI SOAP-note automation for physicians' },
-  { value: 3, prefix: '~', suffix: ' hrs', label: 'Saved per physician, daily', sub: 'Automated OHIP billing entry' },
-  { value: 15, prefix: '$', suffix: 'K+', label: 'Raised for research', sub: 'Relay for Life cancer fundraising' },
+  { value: 0, label: 'Claims paid at $0', sub: 'FHO+ cap enforcement, Galt Health' },
+  { value: 2, label: 'Physicians, daily use', sub: '3 production tools, 4+ months' },
+  { value: 0.86, decimals: 2, suffix: ' vs 0.87', label: 'Federated vs centralized R²', sub: 'FIU EPSi Lab' },
+  { value: 8.2, decimals: 1, suffix: ' pts', label: 'Cross-subject accuracy gain', sub: 'EEG decoding, WATOLINK' },
 ]
 
 function useCountUp(target: number, active: boolean, duration = 1600) {
@@ -49,7 +50,7 @@ function useCountUp(target: number, active: boolean, duration = 1600) {
 
 function MetricCard({ metric, active }: { metric: Metric; active: boolean }) {
   const value = useCountUp(metric.value, active)
-  const display = metric.value % 1 === 0 ? Math.round(value) : value.toFixed(1)
+  const display = metric.decimals ? value.toFixed(metric.decimals) : Math.round(value)
 
   return (
     <div className="flex flex-col gap-3">
