@@ -62,6 +62,21 @@ const PROJECTS: Project[] = [
     stack: ['JavaScript', 'Manifest V3', 'Pyodide', 'WebAssembly', 'Web Workers'],
   },
   {
+    name: 'Stock Trading Simulator',
+    tag: 'Full-Stack',
+    video: '/projects/gesture-demo.mp4',
+    poster: '/projects/gesture-demo-poster.jpg',
+    alt: 'A screen recording of the TradePractice stock trading simulator, from signing in to trading and viewing the portfolio',
+    description:
+      'A multi-user trading platform with authenticated accounts, live pricing for over 1,000 securities, automated portfolio valuation, and buy and sell execution with full trade history.',
+    highlights: [
+      'Real-time pricing via the Yahoo Finance API',
+      '10+ dynamic pages with live charting and analytics',
+      'Relational database architecture for transactions',
+    ],
+    stack: ['Django', 'SQLite', 'Bootstrap', 'Chart.js'],
+  },
+  {
     name: 'CareGuide RAG Assistant',
     tag: 'AI / Healthcare',
     image: '/projects/careguide-screenshot.png',
