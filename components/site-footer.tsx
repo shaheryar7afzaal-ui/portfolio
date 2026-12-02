@@ -1,5 +1,3 @@
-import { EMAIL } from '@/lib/links'
-
 export function SiteFooter() {
   return (
     <footer className="bg-background text-foreground">
@@ -8,9 +6,6 @@ export function SiteFooter() {
           {'© '}
           {new Date().getFullYear()} Shaheryar Afzaal
         </p>
-        <a href={`mailto:${EMAIL}`} className="text-foreground underline-offset-4 hover:underline">
-          {EMAIL}
-        </a>
       </div>
     </footer>
   )

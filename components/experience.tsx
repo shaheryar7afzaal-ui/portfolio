@@ -5,6 +5,8 @@ type Role = {
   org: string
   monogram: string
   logo?: string
+  logoZoom?: string
+  logoContain?: boolean
   title: string
   period?: string
   location: string
@@ -34,11 +36,13 @@ const ROLES: Role[] = [
     hidden: true,
   },
   {
-    org: 'Doctor Inbox & Galt Health',
+    org: 'Doctor Inbox',
     monogram: 'DI',
+    logo: '/logos/doctor-inbox.png',
+    logoContain: true,
     title: 'Software Engineering Intern',
     period: 'Apr 2026 – Aug 2026',
-    location: 'Cambridge-Waterloo, ON',
+    location: 'Waterloo, ON',
     summary: "Sole engineer: 3 production tools used daily by the clinic's 2 physicians for 4+ months.",
     points: [
       "Built a Python FHO+ hourly billing engine (Q310A–Q313A) that enforces OHIP's daily, prorated monthly, 5% admin and 25% indirect caps before auto-submitting into TELUS PS Suite EMR, with 0 claims paid at $0 since launch.",
@@ -48,8 +52,10 @@ const ROLES: Role[] = [
     ],
   },
   {
-    org: 'WATOLINK, UW Neurotech Design Team',
+    org: 'WATOLINK',
     monogram: 'WL',
+    logo: '/logos/watolink.png',
+    logoZoom: 'scale-125',
     title: 'Machine Learning Researcher',
     period: 'Nov 2026 – Present',
     location: 'Waterloo, ON',
@@ -64,6 +70,7 @@ const ROLES: Role[] = [
     org: 'FIU EPSi Lab',
     monogram: 'FIU',
     logo: '/logos/fiu.png',
+    logoContain: true,
     title: 'AI/ML Research Intern',
     period: 'Jun 2026 – Aug 2026',
     location: 'Miami, FL',
@@ -78,24 +85,26 @@ const ROLES: Role[] = [
 
 function RoleHeader({ role }: { role: Role }) {
   return (
-    <div className="flex items-start gap-5">
+    <div className="flex items-start gap-4">
       {role.logo && (
-        <Image
-          src={role.logo}
-          alt=""
-          width={56}
-          height={56}
-          className="size-14 shrink-0 rounded-xl border border-border object-cover"
-        />
+        <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-border transition-transform group-hover/role:scale-105">
+          <Image
+            src={role.logo}
+            alt=""
+            width={80}
+            height={80}
+            className={`size-full ${role.logoContain ? 'object-contain p-0.5' : 'object-cover'} ${role.logoZoom ?? ''}`}
+          />
+        </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-medium tracking-tight text-foreground">{role.org}</h3>
-          <p className="text-base text-muted-foreground">{role.title}</p>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:justify-between sm:gap-4">
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-lg font-medium text-foreground">{role.org}</h2>
+          <p className="text-sm text-muted-foreground">{role.title}</p>
         </div>
-        <div className="flex flex-col gap-1 text-sm text-muted-foreground sm:items-end sm:text-right">
-          {role.period && <span>{role.period}</span>}
+        <div className="flex flex-col gap-0.5 text-sm text-muted-foreground sm:items-end sm:text-right">
+          {role.period && <span className="hidden group-open/role:inline">{role.period}</span>}
           <span>{role.location}</span>
         </div>
       </div>
@@ -105,42 +114,40 @@ function RoleHeader({ role }: { role: Role }) {
 
 export function Experience() {
   return (
-    <section id="experience" className="scroll-mt-24 bg-background py-28 md:py-44">
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
-        <h1 className="mb-6 text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">Experience</h1>
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="scroll-mt-24 bg-background py-20 text-foreground md:py-28"
+    >
+      <div className="mx-auto w-full max-w-3xl px-6 md:px-10">
+        <h1
+          id="experience-heading"
+          className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground"
+        >
+          Experience
+        </h1>
 
-        <ul className="flex max-w-4xl flex-col divide-y divide-border">
+        <ul className="mt-12 flex flex-col gap-10">
           {ROLES.map((role) => (
             <li key={role.org} className={role.hidden ? 'hidden' : undefined}>
               <Reveal>
                 {role.points.length === 0 ? (
-                  <div className="flex flex-col gap-6 py-10 md:py-12">
+                  <div className="flex flex-col gap-3">
                     <RoleHeader role={role} />
                     {role.summary && (
-                      <p className="text-pretty text-lg leading-relaxed text-foreground/80">{role.summary}</p>
+                      <p className="text-pretty text-base leading-relaxed text-muted-foreground">{role.summary}</p>
                     )}
                   </div>
                 ) : (
                   <details className="group/role">
-                    <summary className="flex cursor-pointer list-none flex-col gap-6 py-10 outline-none focus-visible:ring-2 focus-visible:ring-foreground md:py-12 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none flex-col gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-foreground [&::-webkit-details-marker]:hidden">
                       <RoleHeader role={role} />
-                      <div className="flex items-end justify-between gap-6">
-                        <p className="text-pretty text-lg leading-relaxed text-foreground/80">{role.summary}</p>
-                        <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors group-hover/role:text-foreground">
-                          <span className="group-open/role:hidden">Show details</span>
-                          <span className="hidden group-open/role:inline">Hide details</span>
-                          <span aria-hidden="true" className="w-3 text-center group-open/role:hidden">
-                            {'+'}
-                          </span>
-                          <span aria-hidden="true" className="hidden w-3 text-center group-open/role:inline">
-                            {'−'}
-                          </span>
-                        </span>
-                      </div>
+                      <p className="text-pretty text-base leading-relaxed text-muted-foreground">{role.summary}</p>
+                      <span className="sr-only">Toggle details</span>
                     </summary>
-                    <ul className="-mt-4 flex list-disc flex-col gap-3 pb-10 pl-5 marker:text-border md:pb-12">
+                    <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 marker:text-border">
                       {role.points.map((point) => (
-                        <li key={point} className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+                        <li key={point} className="text-pretty text-sm leading-relaxed text-muted-foreground">
                           {point}
                         </li>
                       ))}

@@ -10,7 +10,7 @@ export function OffTheClock() {
         </div>
         <p className="max-w-3xl text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl lg:col-span-7 lg:mt-12">
           {
-            "I'm from Kincardine, a small town in Ontario, where I spend my time at the beach and on the golf course. I've played hockey my whole life and I'm a lifelong Buffalo Bills fan."
+            "I'm from Kincardine, a small town in Ontario. One of my favourite things to do when im home is golf and go for walks on the beach with my dog beau."
           }
         </p>
       </div>
