@@ -25,7 +25,7 @@ export function About() {
                 </p>
                 <p>
                   {
-                    "At this stage, I optimize for learning and depth of understanding. I see my late teens and early twenties as a formative window that shapes the trajectory of everything after, so I'm focused on getting clear on where I truly want to end up, and building the foundation to get there."
+                    "I think the best way to understand something is to build it. Most of what I know about healthcare came from shipping software into it, and most of what I know about machine learning came from training models on messy, real-world data and watching them fail. I'm studying Biomedical Engineering at Waterloo because I want to keep doing both, eventually with hardware too."
                   }
                 </p>
                 <p>
