@@ -70,6 +70,7 @@ const ROLES: Role[] = [
     org: 'FIU EPSi Lab',
     monogram: 'FIU',
     logo: '/logos/fiu.png',
+    logoContain: true,
     title: 'AI/ML Research Intern',
     period: 'Jun 2026 – Aug 2026',
     location: 'Miami, FL',
