@@ -10,7 +10,6 @@ type Role = {
   location: string
   summary?: string
   points: string[]
-  open?: boolean
 }
 
 const ROLES: Role[] = [
@@ -27,6 +26,7 @@ const ROLES: Role[] = [
   {
     org: 'UW Blueprint',
     monogram: 'UWB',
+    logo: '/logos/blueprint.png',
     title: 'Forward Deployed Engineer',
     location: 'Waterloo, ON',
     points: [],
@@ -34,12 +34,10 @@ const ROLES: Role[] = [
   {
     org: 'Doctor Inbox & Galt Health',
     monogram: 'DI',
-    logo: '/logos/dr-inbox.png',
     title: 'Software Engineering Intern',
     period: 'Apr 2026 – Aug 2026',
     location: 'Cambridge-Waterloo, ON',
     summary: "Sole engineer: 3 production tools used daily by the clinic's 2 physicians for 4+ months.",
-    open: true,
     points: [
       "Built a Python FHO+ hourly billing engine (Q310A–Q313A) that enforces OHIP's daily, prorated monthly, 5% admin and 25% indirect caps before auto-submitting into TELUS PS Suite EMR, with 0 claims paid at $0 since launch.",
       'Built a Remittance Advice reconciler that parses MOH fixed-width RA files against submission logs; validated on past misfired claims, it flags missed codes worth up to several hundred dollars.',
@@ -54,7 +52,6 @@ const ROLES: Role[] = [
     period: 'Nov 2026 – Present',
     location: 'Waterloo, ON',
     summary: 'EEG motor imagery decoding for brain-computer interfaces.',
-    open: true,
     points: [
       'Built and benchmarked 3 EEG motor imagery pipelines (CSP + LDA, CSP + SVM, Riemannian tangent space) on 40 subjects and ~2,700 trials of PhysioNet data using Python, MNE, scikit-learn and pyRiemann.',
       'Implemented Euclidean Alignment for cross-subject transfer, improving accuracy on unseen users by up to 8.2 points (59.5% → 67.7%) across all 12 model/task combinations tested.',
@@ -91,9 +88,29 @@ function RoleHeader({ role }: { role: Role }) {
       ) : (
         <div
           aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-semibold tracking-tight text-primary-foreground"
+          className="flex size-14 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-muted"
         >
-          {role.monogram}
+          <svg viewBox="0 0 24 24" className="size-5 animate-spin text-foreground [animation-duration:1.6s]">
+            {Array.from({ length: 12 }, (_, i) => (
+              <line
+                key={i}
+                x1="12"
+                y1="3"
+                x2="12"
+                y2="7"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity={0.15 + (i / 11) * 0.85}
+                transform={`rotate(${i * 30} 12 12)`}
+              />
+            ))}
+          </svg>
+          <span className="text-center text-[8px] leading-tight text-muted-foreground">
+            logo
+            <br />
+            loading
+          </span>
         </div>
       )}
 
@@ -129,7 +146,7 @@ export function Experience() {
                     )}
                   </div>
                 ) : (
-                  <details className="group/role" open={role.open}>
+                  <details className="group/role">
                     <summary className="flex cursor-pointer list-none flex-col gap-6 py-10 outline-none focus-visible:ring-2 focus-visible:ring-foreground md:py-12 [&::-webkit-details-marker]:hidden">
                       <RoleHeader role={role} />
                       <div className="flex items-end justify-between gap-6">

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTicks } from '@/components/scroll-ticks'
 import { SiteFooter } from '@/components/site-footer'
-import { SOCIAL_LINKS } from '@/lib/links'
+import { EMAIL, SOCIAL_LINKS } from '@/lib/links'
 
 type ChromeState = {
   /** True while the home intro is playing (scroll locked, header hidden). */
@@ -26,7 +26,6 @@ export function useChrome() {
 const LINKS = [
   { href: '/experience', label: 'Experience' },
   { href: '/projects', label: 'Projects' },
-  { href: '/contact', label: 'Contact' },
 ]
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -83,6 +82,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 )
               })}
               <li aria-hidden="true" className="h-4 w-px bg-border" />
+              <li>
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {EMAIL}
+                </a>
+              </li>
               {SOCIAL_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
@@ -145,6 +152,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               })}
             </ul>
             <ul className="mt-10 flex flex-wrap gap-6">
+              <li>
+                <a href={`mailto:${EMAIL}`} className="text-base text-foreground underline underline-offset-4">
+                  {EMAIL}
+                </a>
+              </li>
               {SOCIAL_LINKS.map((link) => (
                 <li key={link.label}>
                   <a

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Projects } from '@/components/projects'
-import { Skills } from '@/components/skills'
+import { Writing } from '@/components/writing'
 
 export const metadata: Metadata = {
   title: 'Projects | Shaheryar Afzaal',
@@ -11,7 +11,7 @@ export default function ProjectsPage() {
   return (
     <main className="min-h-dvh bg-background pt-14 text-foreground">
       <Projects />
-      <Skills />
+      <Writing />
     </main>
   )
 }
