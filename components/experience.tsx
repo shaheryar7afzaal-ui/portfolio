@@ -85,7 +85,7 @@ function RoleHeader({ role }: { role: Role }) {
   return (
     <div className="flex items-start gap-4">
       {role.logo && (
-        <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-border">
+        <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-border transition-transform group-hover/role:scale-105">
           <Image
             src={role.logo}
             alt=""
@@ -140,19 +140,8 @@ export function Experience() {
                   <details className="group/role">
                     <summary className="flex cursor-pointer list-none flex-col gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-foreground [&::-webkit-details-marker]:hidden">
                       <RoleHeader role={role} />
-                      <div className="flex items-end justify-between gap-6">
-                        <p className="text-pretty text-base leading-relaxed text-muted-foreground">{role.summary}</p>
-                        <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors group-hover/role:text-foreground">
-                          <span className="group-open/role:hidden">Show details</span>
-                          <span className="hidden group-open/role:inline">Hide details</span>
-                          <span aria-hidden="true" className="w-3 text-center group-open/role:hidden">
-                            {'+'}
-                          </span>
-                          <span aria-hidden="true" className="hidden w-3 text-center group-open/role:inline">
-                            {'−'}
-                          </span>
-                        </span>
-                      </div>
+                      <p className="text-pretty text-base leading-relaxed text-muted-foreground">{role.summary}</p>
+                      <span className="sr-only">Toggle details</span>
                     </summary>
                     <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 marker:text-border">
                       {role.points.map((point) => (
