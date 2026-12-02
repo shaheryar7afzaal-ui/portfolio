@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { EB_Garamond, Geist, Geist_Mono } from 'next/font/google'
+import { ResizeObserverNoiseFilter } from '@/components/resize-observer-noise-filter'
 import { SiteChrome } from '@/components/site-chrome'
 import './globals.css'
 
@@ -76,17 +77,8 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${garamond.variable} bg-background`}
     >
-      <head>
-        {/* Framer Motion's scroll tracking uses a ResizeObserver; when the page height shifts
-            mid-frame the browser reports this harmless loop notice, which the dev overlay
-            surfaces as an error. It must register before other handlers to be swallowed. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.addEventListener('error',function(e){if(e.message&&e.message.indexOf('ResizeObserver loop')===0){e.stopImmediatePropagation();e.preventDefault();}},true);`,
-          }}
-        />
-      </head>
       <body className="font-sans antialiased">
+        <ResizeObserverNoiseFilter />
         <SiteChrome>{children}</SiteChrome>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
