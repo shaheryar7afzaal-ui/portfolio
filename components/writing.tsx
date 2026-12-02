@@ -8,18 +8,16 @@ type Post = {
 
 const POSTS: Post[] = [
   {
-    title: 'Enforcing OHIP billing caps in code',
-    description: 'Notes on building an FHO+ billing engine where a single wrong claim costs real money.',
+    title: "Building an OHIP MCEDT Client: How I Got Through Ontario's Conformance Environment",
+    description:
+      'Fixed-width claim files, WS-Security signing, MTOM uploads, and decrypting the ministry’s “reference to a reference.”',
+    href: '/writing/ohip-mcedt-client',
   },
   {
     title: 'WatoLink Motor Imagery Decoding: Technical Report',
     description:
       'Classical EEG decoders, electrode layouts, and why Euclidean Alignment lifts accuracy on new users by 4 to 8 points.',
     href: '/writing/watolink-motor-imagery',
-  },
-  {
-    title: 'Federated vs centralized load forecasting',
-    description: 'What it took to match centralized accuracy without ever pooling raw grid data.',
   },
 ]
 

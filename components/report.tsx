@@ -24,6 +24,12 @@ export function P({ children }: { children: ReactNode }) {
   return <p className="text-pretty text-base leading-relaxed text-muted-foreground">{children}</p>
 }
 
+export function Code({ children }: { children: ReactNode }) {
+  return (
+    <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
+  )
+}
+
 export function List({ items, ordered = false }: { items: ReactNode[]; ordered?: boolean }) {
   const Tag = ordered ? 'ol' : 'ul'
   return (
