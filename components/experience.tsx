@@ -77,7 +77,7 @@ const ROLES: Role[] = [
 function RoleHeader({ role }: { role: Role }) {
   return (
     <div className="flex items-start gap-5">
-      {role.logo ? (
+      {role.logo && (
         <Image
           src={role.logo}
           alt=""
@@ -85,13 +85,6 @@ function RoleHeader({ role }: { role: Role }) {
           height={56}
           className="size-14 shrink-0 rounded-xl border border-border object-cover"
         />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-sm font-medium tracking-tight text-foreground"
-        >
-          {role.monogram}
-        </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:justify-between">
