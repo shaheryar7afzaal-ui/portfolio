@@ -88,29 +88,9 @@ function RoleHeader({ role }: { role: Role }) {
       ) : (
         <div
           aria-hidden="true"
-          className="flex size-14 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-muted"
+          className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-sm font-medium tracking-tight text-foreground"
         >
-          <svg viewBox="0 0 24 24" className="size-5 animate-spin text-foreground [animation-duration:1.6s]">
-            {Array.from({ length: 12 }, (_, i) => (
-              <line
-                key={i}
-                x1="12"
-                y1="3"
-                x2="12"
-                y2="7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                opacity={0.15 + (i / 11) * 0.85}
-                transform={`rotate(${i * 30} 12 12)`}
-              />
-            ))}
-          </svg>
-          <span className="text-center text-[8px] leading-tight text-muted-foreground">
-            logo
-            <br />
-            loading
-          </span>
+          {role.monogram}
         </div>
       )}
 

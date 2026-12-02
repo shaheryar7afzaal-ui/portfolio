@@ -12,8 +12,10 @@ const POSTS: Post[] = [
     description: 'Notes on building an FHO+ billing engine where a single wrong claim costs real money.',
   },
   {
-    title: 'Euclidean Alignment for cross-subject EEG',
-    description: 'Why a simple covariance re-centering step moved accuracy on unseen users by up to 8 points.',
+    title: 'WatoLink Motor Imagery Decoding: Technical Report',
+    description:
+      'Classical EEG decoders, electrode layouts, and why Euclidean Alignment lifts accuracy on new users by 4 to 8 points.',
+    href: '/writing/watolink-motor-imagery',
   },
   {
     title: 'Federated vs centralized load forecasting',
