@@ -5,6 +5,7 @@ type Role = {
   org: string
   monogram: string
   logo?: string
+  logoZoom?: string
   title: string
   period?: string
   location: string
@@ -34,8 +35,10 @@ const ROLES: Role[] = [
     hidden: true,
   },
   {
-    org: 'Doctor Inbox & Galt Health',
+    org: 'Doctor Inbox',
     monogram: 'DI',
+    logo: '/logos/doctor-inbox.png',
+    logoZoom: 'scale-[1.7]',
     title: 'Software Engineering Intern',
     period: 'Apr 2026 – Aug 2026',
     location: 'Cambridge-Waterloo, ON',
@@ -48,8 +51,10 @@ const ROLES: Role[] = [
     ],
   },
   {
-    org: 'WATOLINK, UW Neurotech Design Team',
+    org: 'WATOLINK',
     monogram: 'WL',
+    logo: '/logos/watolink.png',
+    logoZoom: 'scale-125',
     title: 'Machine Learning Researcher',
     period: 'Nov 2026 – Present',
     location: 'Waterloo, ON',
@@ -80,13 +85,15 @@ function RoleHeader({ role }: { role: Role }) {
   return (
     <div className="flex items-start gap-4">
       {role.logo && (
-        <Image
-          src={role.logo}
-          alt=""
-          width={40}
-          height={40}
-          className="size-10 shrink-0 rounded-lg border border-border object-cover"
-        />
+        <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-border">
+          <Image
+            src={role.logo}
+            alt=""
+            width={80}
+            height={80}
+            className={`size-full object-cover ${role.logoZoom ?? ''}`}
+          />
+        </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:justify-between sm:gap-4">
