@@ -10,6 +10,7 @@ type Role = {
   location: string
   summary?: string
   points: string[]
+  hidden?: boolean
 }
 
 const ROLES: Role[] = [
@@ -30,6 +31,7 @@ const ROLES: Role[] = [
     title: 'Forward Deployed Engineer',
     location: 'Waterloo, ON',
     points: [],
+    hidden: true,
   },
   {
     org: 'Doctor Inbox & Galt Health',
@@ -109,7 +111,7 @@ export function Experience() {
 
         <ul className="flex max-w-4xl flex-col divide-y divide-border">
           {ROLES.map((role) => (
-            <li key={role.org}>
+            <li key={role.org} className={role.hidden ? 'hidden' : undefined}>
               <Reveal>
                 {role.points.length === 0 ? (
                   <div className="flex flex-col gap-6 py-10 md:py-12">
