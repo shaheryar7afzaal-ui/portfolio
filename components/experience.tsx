@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import { SectionHeading } from './section-heading'
 import { Reveal } from './reveal'
 
 type Role = {
@@ -20,6 +19,7 @@ const ROLES: Role[] = [
     monogram: 'B',
     logo: '/logos/baycrest.png',
     title: 'Software Engineer',
+    period: 'Current',
     location: 'Toronto, ON',
     summary: 'Software engineering at Baycrest, a global leader in aging and brain health.',
     points: [],
@@ -75,18 +75,6 @@ const ROLES: Role[] = [
       'Ran experiments on Databricks (Unity Catalog, Delta tables, MLflow) for reproducible federated vs centralized comparisons.',
     ],
   },
-  {
-    org: 'Kincardine Dentistry',
-    monogram: 'KD',
-    title: 'Dental Technology Assistant',
-    period: '2025',
-    location: 'Kincardine, ON',
-    summary: 'Digital dentistry with intraoral scanning, CAD, and resin 3D printing.',
-    points: [
-      'Assisted in digital dentistry workflows: intraoral scanning, CAD modeling, and SprintRay resin-based 3D printing of night guards and retainers.',
-      'Gained hands-on exposure to additive manufacturing tolerances, resin curing, and post-processing in a clinical setting.',
-    ],
-  },
 ]
 
 function RoleHeader({ role }: { role: Role }) {
@@ -127,7 +115,7 @@ export function Experience() {
   return (
     <section id="experience" className="scroll-mt-24 bg-background py-28 md:py-44">
       <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-16">
-        <SectionHeading kicker="Experience" title="Where I've worked" className="mb-16" />
+        <h1 className="mb-6 text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">Experience</h1>
 
         <ul className="flex max-w-4xl flex-col divide-y divide-border">
           {ROLES.map((role) => (

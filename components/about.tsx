@@ -1,20 +1,6 @@
-import { Reveal, RevealGroup, RevealItem } from './reveal'
+import Link from 'next/link'
+import { Reveal } from './reveal'
 import { Typewriter } from './typewriter'
-
-const PILLARS = [
-  {
-    title: 'Software & AI',
-    body: 'Full-stack apps with Django and REST APIs, LLM integrations across the OpenAI API and local Ollama models, plus machine learning and computer vision.',
-  },
-  {
-    title: 'Healthcare domain',
-    body: 'Real context in clinical workflows: EMRs, OHIP billing, SOAP documentation, and privacy-first, on-premise patient data systems.',
-  },
-  {
-    title: 'Engineering foundation',
-    body: 'Biomedical Engineering at Waterloo (GPA 3.6): data structures and algorithms in C++, signal processing, and user-centered design.',
-  },
-]
 
 export function About() {
   return (
@@ -32,29 +18,31 @@ export function About() {
           <div className="lg:col-span-7 lg:pt-12">
             <Reveal delay={0.05}>
               <div className="flex flex-col gap-5 text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl">
-                <p>
-                  {
-                    "I'm a Biomedical Engineering student at the University of Waterloo, and I like building things whose impact I can actually see in the real world."
-                  }
-                </p>
                 <p className="text-foreground">
                   {
-                    "I work where health tech, robotics, and machine learning meet. Lately I've been especially drawn to physical AI: getting intelligent systems off the screen and into the world, where they can move, sense, and help people. My long-term goal is to build medical technology that reaches people at scale."
+                    "I'm a Biomedical Engineering student at the University of Waterloo interested in physical AI, machine learning, and health tech."
                   }
                 </p>
+                <p>
+                  {
+                    "At this stage, I optimize for learning and depth of understanding. I see my late teens and early twenties as a formative window that shapes the trajectory of everything after, so I'm focused on getting clear on where I truly want to end up, and building the foundation to get there."
+                  }
+                </p>
+                <p>
+                  {
+                    "Currently, I'm a Software Engineer at Baycrest in Toronto, building technology for aging and brain health."
+                  }
+                </p>
+                <Link
+                  href="/projects"
+                  className="self-start text-base text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
+                >
+                  {"See what I've been working on"}
+                </Link>
               </div>
             </Reveal>
           </div>
         </div>
-
-        <RevealGroup className="mt-20 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
-          {PILLARS.map((p) => (
-            <RevealItem key={p.title} className="bg-background p-8">
-              <h3 className="text-lg font-medium">{p.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-            </RevealItem>
-          ))}
-        </RevealGroup>
       </div>
     </section>
   )
