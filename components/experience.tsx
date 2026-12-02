@@ -6,6 +6,7 @@ type Role = {
   monogram: string
   logo?: string
   logoZoom?: string
+  logoContain?: boolean
   title: string
   period?: string
   location: string
@@ -38,10 +39,10 @@ const ROLES: Role[] = [
     org: 'Doctor Inbox',
     monogram: 'DI',
     logo: '/logos/doctor-inbox.png',
-    logoZoom: 'scale-[1.7]',
+    logoContain: true,
     title: 'Software Engineering Intern',
     period: 'Apr 2026 – Aug 2026',
-    location: 'Cambridge-Waterloo, ON',
+    location: 'Waterloo, ON',
     summary: "Sole engineer: 3 production tools used daily by the clinic's 2 physicians for 4+ months.",
     points: [
       "Built a Python FHO+ hourly billing engine (Q310A–Q313A) that enforces OHIP's daily, prorated monthly, 5% admin and 25% indirect caps before auto-submitting into TELUS PS Suite EMR, with 0 claims paid at $0 since launch.",
@@ -91,7 +92,7 @@ function RoleHeader({ role }: { role: Role }) {
             alt=""
             width={80}
             height={80}
-            className={`size-full object-cover ${role.logoZoom ?? ''}`}
+            className={`size-full ${role.logoContain ? 'object-contain p-0.5' : 'object-cover'} ${role.logoZoom ?? ''}`}
           />
         </div>
       )}
@@ -102,7 +103,7 @@ function RoleHeader({ role }: { role: Role }) {
           <p className="text-sm text-muted-foreground">{role.title}</p>
         </div>
         <div className="flex flex-col gap-0.5 text-sm text-muted-foreground sm:items-end sm:text-right">
-          {role.period && <span>{role.period}</span>}
+          {role.period && <span className="hidden group-open/role:inline">{role.period}</span>}
           <span>{role.location}</span>
         </div>
       </div>
