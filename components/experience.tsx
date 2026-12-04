@@ -32,8 +32,8 @@ const ROLES: Role[] = [
     logo: '/logos/blueprint.png',
     title: 'Forward Deployed Engineer',
     location: 'Waterloo, ON',
+    summary: 'Building software for nonprofits with UW Blueprint.',
     points: [],
-    hidden: true,
   },
   {
     org: 'Doctor Inbox',
