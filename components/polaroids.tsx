@@ -95,7 +95,7 @@ export function Polaroids() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
   return (
-    <section ref={ref} aria-label="Photos from life outside work" className="relative h-[260vh] bg-background">
+    <section id="off-the-screen" ref={ref} aria-label="Photos from life outside work" className="relative h-[260vh] bg-background">
       <div className="sticky top-0 h-dvh overflow-hidden">
         <p className="absolute left-6 top-24 text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground md:left-10 lg:left-16">
           Off the screen
