@@ -6,28 +6,25 @@ const FEATURED_PROJECTS = [
   {
     name: 'Aside',
     category: 'Accessible education',
-    media: 'video' as const,
-    src: '/projects/aside.mp4',
+    src: '/projects/aside-preview.jpg',
+    alt: 'Aside project title card',
   },
   {
     name: 'CareGuide RAG Assistant',
     category: 'Healthcare AI',
-    media: 'image' as const,
-    src: '/projects/careguide-screenshot.png',
+    src: '/projects/caregiver-rag.png',
     alt: 'CareGuide caregiving assistant interface',
   },
   {
     name: 'AI Chat Code Runner',
     category: 'Developer tools',
-    media: 'image' as const,
-    src: '/projects/code-runner-demo-poster.jpg',
+    src: '/projects/code-runner.png',
     alt: 'Code runner browser extension in use',
   },
   {
     name: 'Healthcare Gesture Control',
     category: 'Human-computer interaction',
-    media: 'image' as const,
-    src: '/projects/gesture-demo-poster.jpg',
+    src: '/projects/gesture.png',
     alt: 'Gesture control project demonstration',
   },
 ]
@@ -35,7 +32,7 @@ const FEATURED_PROJECTS = [
 export function HomeShowcase() {
   return (
     <main className="min-h-dvh bg-background pb-16 pt-24 text-foreground md:pb-24 md:pt-28">
-      <div className="mx-auto w-full max-w-[1080px] px-6 md:px-10">
+      <div className="mx-auto w-full max-w-[840px] px-6 md:px-10">
         <section aria-labelledby="home-intro" className="max-w-4xl">
           <h1 id="home-intro" className="sr-only">Shaheryar Afzaal</h1>
           <p className="text-pretty text-xl leading-relaxed tracking-tight md:text-2xl">
@@ -60,27 +57,13 @@ export function HomeShowcase() {
               <li key={project.name}>
                 <Link href="/projects" aria-label={`${project.name}, view all projects`} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background">
                   <div className="relative aspect-[1.5] overflow-hidden rounded-xl bg-muted">
-                    {project.media === 'video' ? (
-                      <video
-                        aria-hidden="true"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      >
-                        <source src={project.src} type="video/mp4" />
-                      </video>
-                    ) : (
-                      <Image
-                        src={project.src}
-                        alt={project.alt}
-                        fill
-                        sizes="(min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    )}
+                    <Image
+                      src={project.src}
+                      alt={project.alt}
+                      fill
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
                   </div>
                   <div className="mt-3 flex items-baseline justify-between gap-4 text-base md:text-lg">
                     <span className="text-foreground">{project.name}</span>
