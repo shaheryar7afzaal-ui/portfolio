@@ -1,27 +1,12 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTicks } from '@/components/scroll-ticks'
 import { SiteFooter } from '@/components/site-footer'
 import { SOCIAL_LINKS } from '@/lib/links'
-
-type ChromeState = {
-  /** True while the home intro is playing (scroll locked, header hidden). */
-  introPlaying: boolean
-  setIntroPlaying: (playing: boolean) => void
-}
-
-const ChromeContext = createContext<ChromeState>({
-  introPlaying: false,
-  setIntroPlaying: () => {},
-})
-
-export function useChrome() {
-  return useContext(ChromeContext)
-}
 
 const LINKS = [
   { href: '/experience', label: 'Experience' },
@@ -31,34 +16,27 @@ const LINKS = [
 const EASE = [0.16, 1, 0.3, 1] as const
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
-  const [introPlaying, setIntroPlaying] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
 
   useEffect(() => {
-    document.body.style.overflow = introPlaying || menuOpen ? 'hidden' : ''
+    const locked = pathname === '/' || menuOpen
+    document.documentElement.style.overflow = locked ? 'hidden' : ''
+    document.body.style.overflow = locked ? 'hidden' : ''
     return () => {
+      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
     }
-  }, [introPlaying, menuOpen])
+  }, [pathname, menuOpen])
 
   useEffect(() => {
     setMenuOpen(false)
   }, [pathname])
 
-  const setIntro = useCallback((playing: boolean) => setIntroPlaying(playing), [])
-
   return (
-    <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro }}>
-      <motion.header
-        initial={false}
-        animate={{ opacity: introPlaying ? 0 : 1, y: introPlaying ? -8 : 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-        className={`fixed inset-x-0 top-0 z-50 bg-background/85 backdrop-blur-md ${
-          introPlaying ? 'pointer-events-none' : ''
-        }`}
-      >
-        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between px-6 md:px-10 lg:px-16">
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 bg-background/85 backdrop-blur-md">
+        <div className={`mx-auto flex h-14 w-full items-center justify-between px-6 md:px-10 ${pathname === '/' ? 'max-w-[1080px]' : 'max-w-[1920px] lg:px-16'}`}>
           <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
             Shaheryar Afzaal
           </Link>
@@ -100,7 +78,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
           <button
             type="button"
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             className="relative z-[60] -mr-2 p-2 text-sm text-foreground md:hidden"
@@ -108,7 +86,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             {menuOpen ? 'Close' : 'Menu'}
           </button>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {menuOpen && (
@@ -121,14 +99,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 z-[55] flex flex-col justify-center bg-background px-6 md:hidden"
           >
             <ul className="flex flex-col gap-2">
-              {[{ href: '/', label: 'Home' }, ...LINKS].map((link, i) => {
+              {[{ href: '/', label: 'Home' }, ...LINKS].map((link, index) => {
                 const active = pathname === link.href
                 return (
                   <motion.li
                     key={link.href}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.04 + i * 0.05, duration: 0.4, ease: EASE }}
+                    transition={{ delay: 0.04 + index * 0.05, duration: 0.4, ease: EASE }}
                   >
                     <Link
                       href={link.href}
@@ -161,10 +139,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <ScrollTicks hidden={introPlaying || menuOpen} />
+      {pathname !== '/' && <ScrollTicks hidden={menuOpen} />}
 
       {children}
-      <SiteFooter />
-    </ChromeContext.Provider>
+      {pathname !== '/' && <SiteFooter />}
+    </>
   )
 }

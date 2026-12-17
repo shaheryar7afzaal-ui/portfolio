@@ -1,17 +1,23 @@
-import { Hero } from '@/components/hero'
 import { About } from '@/components/about'
 import { CardSwipe } from '@/components/card-swipe'
-import { Polaroids } from '@/components/polaroids'
+import { Hero } from '@/components/hero'
 import { OffTheClock } from '@/components/off-the-clock'
+import { Polaroids } from '@/components/polaroids'
 
 export default function HomePage() {
   return (
-    <main className="min-h-dvh bg-background text-foreground">
-      <CardSwipe revealed={<About />}>
+    <main className="h-dvh overflow-hidden bg-background text-foreground">
+      <CardSwipe
+        easterEggContent={
+          <>
+            <About />
+            <Polaroids />
+            <OffTheClock />
+          </>
+        }
+      >
         <Hero />
       </CardSwipe>
-      <Polaroids />
-      <OffTheClock />
     </main>
   )
 }
