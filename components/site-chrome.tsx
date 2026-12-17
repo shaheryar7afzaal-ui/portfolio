@@ -35,9 +35,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 bg-background/85 backdrop-blur-md">
-        <div className={`mx-auto flex h-14 w-full items-center justify-between px-6 md:px-10 ${pathname === '/' ? 'max-w-[1080px]' : 'max-w-[1920px] lg:px-16'}`}>
-          <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
+      <header className={`fixed inset-x-0 z-50 bg-background/85 backdrop-blur-md ${pathname === '/' ? 'top-12' : 'top-0'}`}>
+        <div className={`mx-auto flex h-14 w-full items-center justify-between px-6 md:px-10 ${pathname === '/' ? 'max-w-[920px]' : 'max-w-[1920px] lg:px-16'}`}>
+          <Link href="/" className={`${pathname === '/' ? 'text-[20px]' : 'text-sm'} font-medium tracking-tight text-foreground`}>
             Shaheryar Afzaal
           </Link>
 
@@ -50,7 +50,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     <Link
                       href={link.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`text-sm transition-colors hover:text-foreground ${
+                      className={`${pathname === '/' ? 'text-[18px]' : 'text-sm'} transition-colors hover:text-foreground ${
                         active ? 'text-foreground' : 'text-muted-foreground'
                       }`}
                     >
@@ -66,7 +66,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className={`${pathname === '/' ? 'text-[18px]' : 'text-sm'} text-muted-foreground transition-colors hover:text-foreground`}
                   >
                     {link.label}
                     <span className="sr-only"> (opens in a new tab)</span>
