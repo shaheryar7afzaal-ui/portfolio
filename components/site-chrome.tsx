@@ -20,7 +20,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   useEffect(() => {
-    const locked = pathname === '/' || menuOpen
+    const locked = menuOpen
     document.documentElement.style.overflow = locked ? 'hidden' : ''
     document.body.style.overflow = locked ? 'hidden' : ''
     return () => {
