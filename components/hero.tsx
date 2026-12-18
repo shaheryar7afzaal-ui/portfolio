@@ -89,7 +89,7 @@ export function Hero() {
           {...fadeIn(0)}
           className="flex items-center justify-between gap-6 text-sm text-muted-foreground"
         >
-          <span>{'Biomedical × Software Engineer'}</span>
+          <span>{'biomedical engineer @ uw , 19  '}</span>
 
         </motion.div>
 
@@ -147,10 +147,7 @@ export function Hero() {
         <motion.p
           {...fadeIn(0.08)}
           className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground"
-        >
-          Waterloo Biomedical Engineering student building full-stack apps, AI systems, and
-          automation for high-stakes, real-world problems.
-        </motion.p>
+        />
 
         <motion.div {...fadeIn(0.16)} className="flex items-center gap-6">
           <Link
