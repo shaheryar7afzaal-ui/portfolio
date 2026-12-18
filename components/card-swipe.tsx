@@ -1,7 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { motion, useMotionValue, useTransform } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+
+const START = 0.04
+const END = 0.82
 
 type Tone = '#' | 'x' | 'o' | '*' | 'b'
 type Cell = Tone | null
@@ -136,7 +139,7 @@ function toLines(grid: Cell[][]): Run[][] {
 const FRONT = toLines(buildFront())
 const BACK = toLines(buildBack())
 
-const FONT_DVH = 40 / ROWS
+const FONT_DVH = 66 / ROWS
 
 function AsciiFace({ lines, className }: { lines: Run[][]; className?: string }) {
   return (
@@ -161,160 +164,210 @@ function AsciiFace({ lines, className }: { lines: Run[][]; className?: string })
   )
 }
 
-export function CardSwipe({ children, easterEggContent }: { children: ReactNode; easterEggContent: ReactNode }) {
-  const position = useMotionValue(20)
-  const positionStyle = useTransform(position, (value) => `${value}vw`)
-  const rotateY = useTransform(position, [20, 76], [0, 180])
-  const rotateZ = useMotionValue(0)
-  const dragRef = useRef<{
-    pointerId: number
-    startX: number
-    grabOffset: number
-    moved: boolean
-  } | null>(null)
-  const suppressClick = useRef(false)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const [isDragging, setIsDragging] = useState(false)
-  const [easterEggOpen, setEasterEggOpen] = useState(false)
+const STORY =
+  "This card started on a movie night. My roommates and I were watching Now You See Me 2, and during the scene where a single playing card slips past security, I had a thought: how cool would it be if a website moved like that? One card sweeping across the page, wiping it clean to reveal what's underneath. So I built it."
 
+const TYPE_MS = 22
+
+function useTyped(text: string, active: boolean, instant: boolean) {
+  const [count, setCount] = useState(0)
   useEffect(() => {
-    const root = document.documentElement
-    const updateTheme = (value: number) => {
-      const progress = Math.max(0, Math.min(100, ((value - 20) / 56) * 100))
-      root.style.setProperty('--theme-progress', `${progress}%`)
-      root.classList.toggle('dark', progress >= 50)
+    if (!active) {
+      setCount(0)
+      return
     }
-
-    updateTheme(position.get())
-    const unsubscribe = position.on('change', updateTheme)
-    return () => {
-      unsubscribe()
-      root.style.removeProperty('--theme-progress')
-      root.classList.remove('dark')
+    if (instant) {
+      setCount(text.length)
+      return
     }
-  }, [position])
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (easterEggOpen && !dialog.open) dialog.showModal()
-    if (!easterEggOpen && dialog.open) dialog.close()
-  }, [easterEggOpen])
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      grabOffset: event.clientX - (position.get() / 100) * window.innerWidth,
-      moved: false,
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-    setIsDragging(true)
-  }
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== event.pointerId) return
-
-    if (Math.abs(event.clientX - drag.startX) > 6) drag.moved = true
-    const halfCardWidth = (event.currentTarget.offsetWidth / 2 / window.innerWidth) * 100
-    const next = Math.max(halfCardWidth, Math.min(100 - halfCardWidth, ((event.clientX - drag.grabOffset) / window.innerWidth) * 100))
-    position.set(next)
-    rotateZ.set(Math.max(-9, Math.min(9, (event.clientX - drag.startX) * 0.08)))
-  }
-
-  const finishPointer = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== event.pointerId) return
-    dragRef.current = null
-    setIsDragging(false)
-    rotateZ.set(0)
-    if (drag.moved) {
-      suppressClick.current = true
-      window.requestAnimationFrame(() => {
-        suppressClick.current = false
+    const id = window.setInterval(() => {
+      setCount((n) => {
+        if (n >= text.length) {
+          window.clearInterval(id)
+          return n
+        }
+        return n + 1
       })
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
+    }, TYPE_MS)
+    return () => window.clearInterval(id)
+  }, [text, active, instant])
+  return text.slice(0, count)
+}
 
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    event.preventDefault()
-    position.set(Math.max(20, Math.min(76, position.get() + (event.key === 'ArrowRight' ? 4 : -4))))
+function wrap(text: string, width: number) {
+  const lines: string[] = []
+  let line = ''
+  for (const word of text.split(' ')) {
+    if (line && (line + ' ' + word).length > width) {
+      lines.push(line)
+      line = word
+    } else line = line ? `${line} ${word}` : word
   }
+  if (line) lines.push(line)
+  return lines
+}
+
+const BOX_WIDTH = 44
+const STORY_LINES = wrap(STORY, BOX_WIDTH)
+
+function StoryOverlay({
+  origin,
+  instant,
+  onClose,
+}: {
+  origin: { x: number; y: number }
+  instant: boolean
+  onClose: () => void
+}) {
+  const typed = useTyped(STORY, true, instant)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeRef.current?.focus()
+    const root = document.documentElement
+    const prev = root.style.overflow
+    root.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  let remaining = typed.length
+  const shown = STORY_LINES.map((line, i) => {
+    const take = Math.max(0, Math.min(line.length, remaining))
+    remaining -= take + (i < STORY_LINES.length - 1 ? 1 : 0)
+    return line.slice(0, take)
+  })
+  const done = typed.length >= STORY.length
+  const cursorLine = done ? -1 : shown.findIndex((s, i) => s.length < STORY_LINES[i].length)
+  const rule = `+${'-'.repeat(BOX_WIDTH + 2)}+`
 
   return (
-    <>
-      <div className="relative h-dvh overflow-hidden bg-background text-foreground">
-        <div className="pointer-events-auto absolute inset-0 bg-background [&>section]:h-full [&>section]:min-h-0">
-          {children}
-        </div>
-
-        <motion.div
-          style={{ left: positionStyle }}
-          className="pointer-events-none absolute top-[70%] z-10 [perspective:1200px]"
-        >
-          <motion.button
-            type="button"
-            aria-label="Drag to change the theme, or activate to reveal the hidden portfolio sections"
-            aria-describedby="card-hint"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishPointer}
-            onPointerCancel={finishPointer}
-            onKeyDown={handleKeyDown}
-            onClick={() => {
-              if (suppressClick.current) {
-                suppressClick.current = false
-                return
-              }
-              setEasterEggOpen(true)
-            }}
-            style={{ rotateY, rotateZ, transformStyle: 'preserve-3d' }}
-            className={`pointer-events-auto relative block -translate-x-1/2 -translate-y-1/2 touch-none rounded-[0.4rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
-              isDragging ? 'cursor-grabbing' : 'cursor-grab'
-            }`}
-          >
-            <span aria-hidden="true">
-              <AsciiFace lines={FRONT} />
-              <AsciiFace lines={BACK} className="absolute inset-0 [transform:rotateY(180deg)]" />
-            </span>
-          </motion.button>
-        </motion.div>
-
-        <p id="card-hint" className="absolute bottom-7 left-0 right-0 px-6 text-center text-sm text-muted-foreground">
-          Drag the card to shift between light and dark.
-        </p>
-      </div>
-
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="easter-egg-title"
-        onClose={() => setEasterEggOpen(false)}
-        onCancel={(event) => {
-          event.preventDefault()
-          setEasterEggOpen(false)
-        }}
-        className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-y-auto border-0 bg-background p-0 text-foreground"
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="The story behind the card"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center overflow-hidden bg-background/95 px-4"
+    >
+      <motion.div
+        aria-hidden="true"
+        initial={instant ? false : { scale: 0.35, opacity: 0 }}
+        animate={{ scale: 2.4, opacity: 0.12 }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformOrigin: `${origin.x}px ${origin.y}px` }}
+        className="pointer-events-none fixed inset-0 flex items-center justify-center"
       >
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/90 px-6 py-4 backdrop-blur-md md:px-10">
-          <h1 id="easter-egg-title" className="text-sm font-medium">A little more about me</h1>
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setEasterEggOpen(false)}
-            className="rounded-sm px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-          >
-            Close
-          </button>
-        </header>
-        {easterEggContent}
-      </dialog>
-    </>
+        <AsciiFace lines={FRONT} />
+      </motion.div>
+
+      <motion.div
+        initial={instant ? false : { scale: 0.92, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: instant ? 0 : 0.35, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="relative max-w-full overflow-x-auto"
+      >
+        <p className="sr-only">{STORY}</p>
+        <pre
+          aria-hidden="true"
+          className="font-mono text-[11px] leading-relaxed text-foreground sm:text-sm"
+        >
+          <span className="text-muted-foreground">{rule}</span>
+          {'\n'}
+          <span className="text-muted-foreground">{'| '}</span>
+          <span className="text-chart-4">{'♠ A  '}</span>
+          <span>{'the story behind the card'.padEnd(BOX_WIDTH - 5)}</span>
+          <span className="text-muted-foreground">{' |'}</span>
+          {'\n'}
+          <span className="text-muted-foreground">{rule}</span>
+          {'\n'}
+          {STORY_LINES.map((full, i) => (
+            <span key={i}>
+              <span className="text-muted-foreground">{'| '}</span>
+              {shown[i]}
+              {i === cursorLine && <span className="animate-pulse text-chart-4">{'█'}</span>}
+              {' '.repeat(BOX_WIDTH - shown[i].length - (i === cursorLine ? 1 : 0))}
+              <span className="text-muted-foreground">{' |'}</span>
+              {'\n'}
+            </span>
+          ))}
+          <span className="text-muted-foreground">{rule}</span>
+        </pre>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          className="mt-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+        >
+          {'[ click anywhere or press esc ]'}
+        </button>
+      </motion.div>
+    </motion.div>
   )
 }
 
+export function CardSwipe({ children, revealed }: { children: ReactNode; revealed: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const prefersReduced = useReducedMotion()
+  // The server can't know the user's motion preference, so the first client render must match
+  // the server output. Reduced-motion styles only apply after mount; the DOM structure never changes.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const reduce = mounted && prefersReduced === true
+  const [story, setStory] = useState<{ x: number; y: number } | null>(null)
+  const closeStory = useCallback(() => setStory(null), [])
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+
+  const edge = useTransform(scrollYProgress, [START, END], [-35, 135])
+  const x = useTransform(edge, (e) => `${e}vw`)
+  const clipPath = useTransform(edge, (e) => `polygon(${e}vw 0, 100% 0, 100% 100%, ${e}vw 100%)`)
+  const rotateY = useTransform(scrollYProgress, [START, END], [0, 720])
+  const rotateZ = useTransform(scrollYProgress, [START, (START + END) / 2, END], [-10, 6, -4])
+  const fade = useTransform(scrollYProgress, [START, END], [1, 0])
+  const fadePointer = useTransform(fade, (o) => (o < 0.05 ? 'none' : 'auto'))
+
+  return (
+    <>
+      <div ref={ref} className="pointer-events-none relative z-10 h-[200dvh]">
+        <div className="sticky top-0 h-dvh overflow-hidden">
+          <motion.div
+            style={reduce ? { opacity: fade, pointerEvents: fadePointer } : { clipPath }}
+            className="pointer-events-auto h-full bg-background [&>section]:h-full [&>section]:min-h-0"
+          >
+            {children}
+          </motion.div>
+
+          <motion.div
+            style={{ x, display: reduce ? 'none' : undefined }}
+            className="pointer-events-none absolute left-0 top-1/2 hidden [perspective:1600px] sm:block"
+          >
+            <motion.button
+              type="button"
+              aria-label="Reveal the story behind the card"
+              onClick={(e) => setStory({ x: e.clientX, y: e.clientY })}
+              style={{ rotateZ, rotateY, transformStyle: 'preserve-3d' }}
+              className="pointer-events-auto relative block -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-none"
+            >
+              <span aria-hidden="true">
+                <AsciiFace lines={FRONT} />
+                <AsciiFace lines={BACK} className="absolute inset-0 [transform:rotateY(180deg)]" />
+              </span>
+            </motion.button>
+          </motion.div>
+        </div>
+      </div>
+      <div className="relative z-0 -mt-[100dvh]">{revealed}</div>
+      <AnimatePresence>
+        {story && <StoryOverlay origin={story} instant={reduce} onClose={closeStory} />}
+      </AnimatePresence>
+    </>
+  )
+}

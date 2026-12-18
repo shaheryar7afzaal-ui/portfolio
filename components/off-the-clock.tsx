@@ -1,6 +1,6 @@
 export function OffTheClock() {
   return (
-    <section id="off-the-clock" aria-labelledby="off-the-clock" className="bg-background py-24 text-foreground md:py-32">
+    <section aria-labelledby="off-the-clock" className="bg-background py-24 text-foreground md:py-32">
       <div className="mx-auto grid w-full max-w-[1920px] gap-8 px-6 md:px-10 lg:grid-cols-12 lg:gap-16 lg:px-16">
         <div className="lg:col-span-5">
           <p className="text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground">Off the clock</p>

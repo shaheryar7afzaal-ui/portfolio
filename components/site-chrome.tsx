@@ -1,12 +1,27 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTicks } from '@/components/scroll-ticks'
 import { SiteFooter } from '@/components/site-footer'
 import { SOCIAL_LINKS } from '@/lib/links'
+
+type ChromeState = {
+  /** True while the home intro is playing (scroll locked, header hidden). */
+  introPlaying: boolean
+  setIntroPlaying: (playing: boolean) => void
+}
+
+const ChromeContext = createContext<ChromeState>({
+  introPlaying: false,
+  setIntroPlaying: () => {},
+})
+
+export function useChrome() {
+  return useContext(ChromeContext)
+}
 
 const LINKS = [
   { href: '/experience', label: 'Experience' },
@@ -16,28 +31,35 @@ const LINKS = [
 const EASE = [0.16, 1, 0.3, 1] as const
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
+  const [introPlaying, setIntroPlaying] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
 
   useEffect(() => {
-    const locked = menuOpen
-    document.documentElement.style.overflow = locked ? 'hidden' : ''
-    document.body.style.overflow = locked ? 'hidden' : ''
+    document.body.style.overflow = introPlaying || menuOpen ? 'hidden' : ''
     return () => {
-      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
     }
-  }, [pathname, menuOpen])
+  }, [introPlaying, menuOpen])
 
   useEffect(() => {
     setMenuOpen(false)
   }, [pathname])
 
+  const setIntro = useCallback((playing: boolean) => setIntroPlaying(playing), [])
+
   return (
-    <>
-      <header className={`fixed inset-x-0 z-50 bg-background/85 backdrop-blur-md ${pathname === '/' ? 'top-12' : 'top-0'}`}>
-        <div className={`mx-auto flex h-14 w-full items-center justify-between px-6 md:px-10 ${pathname === '/' ? 'max-w-[920px]' : 'max-w-[1920px] lg:px-16'}`}>
-          <Link href="/" className={`${pathname === '/' ? 'text-[20px]' : 'text-sm'} font-medium tracking-tight text-foreground`}>
+    <ChromeContext.Provider value={{ introPlaying, setIntroPlaying: setIntro }}>
+      <motion.header
+        initial={false}
+        animate={{ opacity: introPlaying ? 0 : 1, y: introPlaying ? -8 : 0 }}
+        transition={{ duration: 0.6, ease: EASE }}
+        className={`fixed inset-x-0 top-0 z-50 bg-background/85 backdrop-blur-md ${
+          introPlaying ? 'pointer-events-none' : ''
+        }`}
+      >
+        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between px-6 md:px-10 lg:px-16">
+          <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
             Shaheryar Afzaal
           </Link>
 
@@ -50,7 +72,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     <Link
                       href={link.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`${pathname === '/' ? 'text-[18px]' : 'text-sm'} transition-colors hover:text-foreground ${
+                      className={`text-sm transition-colors hover:text-foreground ${
                         active ? 'text-foreground' : 'text-muted-foreground'
                       }`}
                     >
@@ -66,7 +88,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${pathname === '/' ? 'text-[18px]' : 'text-sm'} text-muted-foreground transition-colors hover:text-foreground`}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {link.label}
                     <span className="sr-only"> (opens in a new tab)</span>
@@ -78,7 +100,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             className="relative z-[60] -mr-2 p-2 text-sm text-foreground md:hidden"
@@ -86,7 +108,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             {menuOpen ? 'Close' : 'Menu'}
           </button>
         </div>
-      </header>
+      </motion.header>
 
       <AnimatePresence>
         {menuOpen && (
@@ -99,14 +121,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 z-[55] flex flex-col justify-center bg-background px-6 md:hidden"
           >
             <ul className="flex flex-col gap-2">
-              {[{ href: '/', label: 'Home' }, ...LINKS].map((link, index) => {
+              {[{ href: '/', label: 'Home' }, ...LINKS].map((link, i) => {
                 const active = pathname === link.href
                 return (
                   <motion.li
                     key={link.href}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.04 + index * 0.05, duration: 0.4, ease: EASE }}
+                    transition={{ delay: 0.04 + i * 0.05, duration: 0.4, ease: EASE }}
                   >
                     <Link
                       href={link.href}
@@ -139,10 +161,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {pathname !== '/' && <ScrollTicks hidden={menuOpen} />}
+      <ScrollTicks hidden={introPlaying || menuOpen} />
 
       {children}
-      {pathname !== '/' && <SiteFooter />}
-    </>
+      <SiteFooter />
+    </ChromeContext.Provider>
   )
 }

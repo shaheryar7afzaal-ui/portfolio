@@ -1,5 +1,17 @@
-import { HomeShowcase } from '@/components/home-showcase'
+import { Hero } from '@/components/hero'
+import { About } from '@/components/about'
+import { CardSwipe } from '@/components/card-swipe'
+import { Polaroids } from '@/components/polaroids'
+import { OffTheClock } from '@/components/off-the-clock'
 
 export default function HomePage() {
-  return <HomeShowcase />
+  return (
+    <main className="min-h-dvh bg-background text-foreground">
+      <CardSwipe revealed={<About />}>
+        <Hero />
+      </CardSwipe>
+      <Polaroids />
+      <OffTheClock />
+    </main>
+  )
 }
