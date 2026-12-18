@@ -1,13 +1,19 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist_Mono, Manrope } from 'next/font/google'
+import { EB_Garamond, Geist, Geist_Mono } from 'next/font/google'
 import { ResizeObserverNoiseFilter } from '@/components/resize-observer-noise-filter'
 import { SiteChrome } from '@/components/site-chrome'
 import './globals.css'
 
-const manrope = Manrope({
+const geistSans = Geist({
   subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-geist-sans',
+})
+
+const garamond = EB_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-garamond',
 })
 
 const geistMono = Geist_Mono({
@@ -16,24 +22,24 @@ const geistMono = Geist_Mono({
 })
 
 const DESCRIPTION =
-  'Portfolio of Shaheryar Afzaal, a student at the University of Waterloo.'
+  'Waterloo Biomedical Engineering student building healthcare software, AI systems, and full-stack applications. Open to Summer 2027 co-op.'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Shaheryar Afzaal | Portfolio',
+    default: 'Shaheryar Afzaal, Biomedical & Software Engineer',
     template: '%s | Shaheryar Afzaal',
   },
   description: DESCRIPTION,
   generator: 'v0.app',
   openGraph: {
     type: 'website',
-    title: 'Shaheryar Afzaal | Portfolio',
+    title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
     description: DESCRIPTION,
     siteName: 'Shaheryar Afzaal',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shaheryar Afzaal | Portfolio',
+    title: 'Shaheryar Afzaal, Biomedical & Software Engineer',
     description: DESCRIPTION,
   },
   icons: {
@@ -56,7 +62,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
+  colorScheme: 'light',
   themeColor: '#ffffff',
 }
 
@@ -69,7 +75,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${manrope.variable} ${geistMono.variable} bg-background`}
+      className={`${geistSans.variable} ${geistMono.variable} ${garamond.variable} bg-background`}
     >
       <body className="font-sans antialiased">
         <ResizeObserverNoiseFilter />

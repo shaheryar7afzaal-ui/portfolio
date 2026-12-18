@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { List, P, ReportSection, ReportSubsection, Table } from '@/components/report'
 
 export const metadata: Metadata = {
-  title: 'WatoLink Motor Imagery Decoding: Technical Report',
+  title: 'WatoLink Motor Imagery Decoding: Technical Report | Shaheryar Afzaal',
   description:
     'Evaluating classical EEG decoding pipelines, electrode layouts, and Euclidean Alignment for WatoLink’s motor imagery headset.',
 }

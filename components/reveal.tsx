@@ -16,7 +16,7 @@ export function Reveal({
   className?: string
   delay?: number
   y?: number
-  as?: 'div' | 'section' | 'li' | 'span' | 'figure'
+  as?: 'div' | 'section' | 'li' | 'span'
 }) {
   const reduce = useReducedMotion()
   const MotionTag = motion[as]

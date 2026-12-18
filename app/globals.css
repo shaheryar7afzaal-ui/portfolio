@@ -5,18 +5,18 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-manrope), 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), 'Geist Mono Fallback', ui-monospace, monospace;
-  --font-serif: var(--font-manrope), 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-garamond), 'EB Garamond', Garamond, Georgia, serif;
 
-  --color-sidebar-ring: var(--ring);
-  --color-sidebar-border: var(--border);
-  --color-sidebar-accent-foreground: var(--accent-foreground);
-  --color-sidebar-accent: var(--accent);
-  --color-sidebar-primary-foreground: var(--primary-foreground);
-  --color-sidebar-primary: var(--primary);
-  --color-sidebar-foreground: var(--foreground);
-  --color-sidebar: var(--background);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -29,7 +29,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted-surface);
+  --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
@@ -40,10 +40,6 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --color-tile: var(--tile-background);
-  --color-tile-foreground: var(--tile-foreground);
-  --color-tile-texture: var(--tile-texture);
-  --color-tile-texture-hover: var(--tile-texture-hover);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,91 +49,54 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Minimal monochrome: white paper, black ink, one gray for secondary text, one hairline gray. */
 :root {
   color-scheme: light;
-  --dark: 0;
-  --background: color-mix(in oklab, #0a0a0a calc(var(--dark) * 100%), #ffffff);
-  --foreground: color-mix(in oklab, #f2f2f2 calc(var(--dark) * 100%), #111111);
-  --muted: color-mix(in oklab, #8a8a8a calc(var(--dark) * 100%), #757575);
-  --line: color-mix(in oklab, #454545 calc(var(--dark) * 100%), #dedede);
-  --muted-surface: color-mix(in oklab, #171717 calc(var(--dark) * 100%), #f5f5f5);
-  --card: var(--background);
-  --card-foreground: var(--foreground);
-  --popover: var(--background);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: color-mix(in oklab, #202020 calc(var(--dark) * 100%), #f4f4f4);
-  --secondary-foreground: var(--foreground);
-  --muted-foreground: var(--muted);
-  --accent: var(--secondary);
-  --accent-foreground: var(--foreground);
-  --destructive: var(--foreground);
-  --border: var(--line);
-  --input: var(--line);
-  --ring: var(--foreground);
 
-  --chart-1: var(--foreground);
-  --chart-2: var(--muted);
-  --chart-3: var(--line);
-  --chart-4: var(--muted);
-  --chart-5: var(--secondary-foreground);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
 
-  --tile-background: #141414;
-  --tile-foreground: #f2f2f2;
-  --tile-texture: rgb(255 255 255 / 0.1);
-  --tile-texture-hover: rgb(255 255 255 / 0.18);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.145 0 0);
+
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
+  --ring: oklch(0.145 0 0);
+
+  --chart-1: oklch(0.145 0 0);
+  --chart-2: oklch(0.35 0 0);
+  --chart-3: oklch(0.48 0 0);
+  --chart-4: oklch(0.7 0 0);
+  --chart-5: oklch(0.91 0 0);
+
   --radius: 0.5rem;
 
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-}
-
-.always-dark {
-  color-scheme: dark;
-  --dark: 1;
-  --background: #0a0a0a;
-  --foreground: #f2f2f2;
-  --muted: #8a8a8a;
-  --line: #454545;
-  --muted-surface: #171717;
-  --card: #0a0a0a;
-  --card-foreground: #f2f2f2;
-  --popover: #0a0a0a;
-  --popover-foreground: #f2f2f2;
-  --primary: #f2f2f2;
-  --primary-foreground: #0a0a0a;
-  --secondary: #202020;
-  --secondary-foreground: #f2f2f2;
-  --muted-foreground: #8a8a8a;
-  --accent: #202020;
-  --accent-foreground: #f2f2f2;
-  --destructive: #f2f2f2;
-  --border: #454545;
-  --input: #454545;
-  --ring: #f2f2f2;
-  --chart-1: #f2f2f2;
-  --chart-2: #8a8a8a;
-  --chart-3: #454545;
-  --chart-4: #8a8a8a;
-  --chart-5: #b8b8b8;
-  --tile-background: #141414;
-  --tile-foreground: #f2f2f2;
-  --tile-texture: rgb(255 255 255 / 0.1);
-  --tile-texture-hover: rgb(255 255 255 / 0.18);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.145 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.91 0 0);
+  --sidebar-ring: oklch(0.145 0 0);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-
   body {
     @apply bg-background text-foreground;
   }
@@ -150,7 +109,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-
   ::selection {
     background: var(--foreground);
     color: var(--background);
@@ -160,5 +118,11 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }
