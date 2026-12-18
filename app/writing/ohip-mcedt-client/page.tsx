@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Code, List, P, ReportSection, Table } from '@/components/report'
 
 export const metadata: Metadata = {
-  title: "Building an OHIP MCEDT Client: How I Got Through Ontario's Conformance Environment | Shaheryar Afzaal",
+  title: "Building an OHIP MCEDT Client: How I Got Through Ontario's Conformance Environment",
   description:
     "Building a Python client for Ontario's MCEDT web service: fixed-width claim files, WS-Security signing, MTOM uploads, and decrypting ministry reports.",
 }
