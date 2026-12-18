@@ -90,20 +90,7 @@ export function Hero() {
           className="flex items-center justify-between gap-6 text-sm text-muted-foreground"
         >
           <span>{'Biomedical × Software Engineer'}</span>
-          <span className="flex items-center gap-2.5">
-            <motion.span
-              aria-hidden="true"
-              className="inline-block size-2 rounded-full bg-foreground"
-              animate={reduce ? undefined : { scale: [1, 1.45, 1, 1.3, 1] }}
-              transition={{
-                duration: 1.15,
-                times: [0, 0.1, 0.22, 0.32, 1],
-                repeat: Infinity,
-                ease: 'easeOut',
-              }}
-            />
-            <span>Open to Summer 2027 co-op</span>
-          </span>
+
         </motion.div>
 
         <h1
