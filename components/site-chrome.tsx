@@ -25,9 +25,7 @@ export function useChrome() {
 
 const LINKS = [
   { href: '/projects', label: 'Projects' },
-  { href: '/projects#writing-heading', label: 'Technical Writing' },
   { href: '/experience', label: 'Experience' },
-  { href: '/#favourites', label: 'Favourites' },
 ]
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -68,7 +66,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <nav aria-label="Primary" className="hidden md:block">
             <ul className="flex items-center gap-5 lg:gap-8">
               {LINKS.map((link) => {
-                const active = pathname === link.href || (link.href === '/#favourites' && pathname === '/')
+                const active = pathname === link.href
                 return (
                   <li key={link.href}>
                     <Link
@@ -110,7 +108,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           >
             <ul className="flex flex-col gap-2">
               {[{ href: '/', label: 'Home' }, ...LINKS].map((link, i) => {
-                const active = pathname === link.href || (link.href === '/#favourites' && pathname === '/')
+                const active = pathname === link.href
                 return (
                   <motion.li
                     key={link.href}
