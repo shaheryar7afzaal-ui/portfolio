@@ -1,37 +1,11 @@
-import Link from 'next/link'
 import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '@/lib/links'
 
-const ENTRIES = [
-  {
-    title: 'Building an OHIP MCEDT Client: How I Got Through Ontario’s Conformance Environment',
-    kind: 'Fieldnote',
-    href: '/writing/ohip-mcedt-client',
-  },
-  {
-    title: 'WatoLink Motor Imagery Decoding: Technical Report',
-    kind: 'Fieldnote',
-    href: '/writing/watolink-motor-imagery',
-  },
-  {
-    title: 'Aside: Voice-driven teaching whiteboard',
-    kind: 'Project',
-    href: '/projects',
-  },
-  {
-    title: 'CareGuide RAG Assistant',
-    kind: 'Project',
-    href: '/projects',
-  },
-  {
-    title: 'AI Chat Code Runner',
-    kind: 'Project',
-    href: '/projects',
-  },
-  {
-    title: 'Healthcare Gesture Control',
-    kind: 'Project',
-    href: '/projects',
-  },
+const FAVOURITES = [
+  { title: 'Favourite song', placeholder: 'Add your favourite song' },
+  { title: 'Favourite show', placeholder: 'Add your favourite show' },
+  { title: 'Favourite movie', placeholder: 'Add your favourite movie' },
+  { title: 'My GOATs', placeholder: 'Add your all-time greats' },
+  { title: 'My hometown', placeholder: 'Add your hometown' },
 ]
 
 export function HomeOverview() {
@@ -61,20 +35,15 @@ export function HomeOverview() {
         </p>
       </section>
 
-      <section aria-labelledby="home-work-heading" className="mt-14 sm:mt-16">
-        <h1 id="home-work-heading" className="text-lg text-muted-foreground sm:text-xl">
-          Fieldnotes &amp; projects
+      <section id="favourites" aria-labelledby="favourites-heading" className="mt-14 scroll-mt-24 sm:mt-16">
+        <h1 id="favourites-heading" className="text-lg text-muted-foreground sm:text-xl">
+          Favourites
         </h1>
         <ul className="mt-4 flex flex-col gap-1">
-          {ENTRIES.map((entry) => (
-            <li key={entry.title} className="group">
-              <Link
-                href={entry.href}
-                className="flex min-h-14 items-center justify-between gap-6 py-3 text-lg transition-colors hover:text-muted-foreground sm:text-xl"
-              >
-                <span className="font-medium leading-snug">{entry.title}</span>
-                <span className="shrink-0 text-sm text-muted-foreground sm:text-base">{entry.kind}</span>
-              </Link>
+          {FAVOURITES.map((item) => (
+            <li key={item.title} className="flex min-h-14 flex-col justify-center gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <span className="text-lg font-medium leading-snug sm:text-xl">{item.title}</span>
+              <span className="text-sm text-muted-foreground sm:text-base">{item.placeholder}</span>
             </li>
           ))}
         </ul>
