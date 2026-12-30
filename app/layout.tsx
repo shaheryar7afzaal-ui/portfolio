@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { EB_Garamond, Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import { ResizeObserverNoiseFilter } from '@/components/resize-observer-noise-filter'
 import { SiteChrome } from '@/components/site-chrome'
 import './globals.css'
@@ -8,12 +8,6 @@ import './globals.css'
 const geistSans = Geist({
   subsets: ['latin'],
   variable: '--font-geist-sans',
-})
-
-const garamond = EB_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-garamond',
 })
 
 const geistMono = Geist_Mono({
@@ -75,7 +69,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${garamond.variable} bg-background`}
+      className={`${geistSans.variable} ${geistMono.variable} bg-background`}
     >
       <body className="font-sans antialiased">
         <ResizeObserverNoiseFilter />
