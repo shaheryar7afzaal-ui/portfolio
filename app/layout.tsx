@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 })
 
 const DESCRIPTION =
-  'Waterloo Biomedical Engineering student building healthcare software, AI systems, and full-stack applications. Open to Summer 2027 co-op.'
+  'Biomedical Engineering student at the University of Waterloo building healthcare software, AI systems, and brain-computer interface research.'
 
 export const metadata: Metadata = {
   title: {

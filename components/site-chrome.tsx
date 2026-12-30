@@ -24,8 +24,9 @@ export function useChrome() {
 }
 
 const LINKS = [
-  { href: '/experience', label: 'Experience' },
   { href: '/projects', label: 'Projects' },
+  { href: '/projects#writing-heading', label: 'Fieldnotes' },
+  { href: '/experience', label: 'Experience' },
 ]
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -58,13 +59,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           introPlaying ? 'pointer-events-none' : ''
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between px-6 md:px-10 lg:px-16">
-          <Link href="/" className="text-sm font-medium tracking-tight text-foreground">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6 px-6 sm:px-8">
+          <Link href="/" className="shrink-0 text-base font-medium tracking-tight text-foreground">
             Shaheryar Afzaal
           </Link>
 
           <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-8">
+            <ul className="flex items-center gap-5 lg:gap-8">
               {LINKS.map((link) => {
                 const active = pathname === link.href
                 return (
@@ -72,7 +73,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     <Link
                       href={link.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`text-sm transition-colors hover:text-foreground ${
+                      className={`text-base transition-colors hover:text-foreground ${
                         active ? 'text-foreground' : 'text-muted-foreground'
                       }`}
                     >
@@ -81,20 +82,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   </li>
                 )
               })}
-              <li aria-hidden="true" className="h-4 w-px bg-border" />
-              {SOCIAL_LINKS.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {link.label}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
             </ul>
           </nav>
 
