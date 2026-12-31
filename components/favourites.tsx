@@ -8,6 +8,8 @@ const SPOTIFY_TRACK = '3t8pnImpBpOwxdtYBpKvA9' // The Motion, Drake
 type Row = {
   label: string
   value: string
+  /** a small picture shown after the value */
+  icon?: ReactNode
   /** what the right-hand cue says, for rows you can press */
   cue?: ReactNode
   onClick?: () => void
@@ -34,6 +36,36 @@ function SpotifyPlayer() {
         style={{ height: SPOTIFY_HEIGHT, colorScheme: 'normal' }}
       />
     </div>
+  )
+}
+
+/** A small blue French horn, drawn for the How I Met Your Mother row. */
+function FrenchHorn() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-5 shrink-0 translate-y-[3px]"
+      fill="none"
+      stroke="#1f3fd1"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="10" cy="10.5" r="6" />
+      <ellipse cx="10" cy="11.6" rx="3.3" ry="2.1" />
+      <path d="M8.3 8.4v2.4M10 8v3M11.7 8.4v2.4" />
+      <circle cx="8.3" cy="8.2" r=".85" fill="#1f3fd1" stroke="none" />
+      <circle cx="10" cy="7.7" r=".85" fill="#1f3fd1" stroke="none" />
+      <circle cx="11.7" cy="8.2" r=".85" fill="#1f3fd1" stroke="none" />
+      <path d="M4.4 8.4 1.9 9" />
+      <path d="M1.9 8.1v1.9" strokeWidth={1.3} />
+      <path
+        d="M12.6 4.9c3.3-.2 5.6 2.4 5.6 6.6 0 3.6.9 6.6 4.6 8.9v1H12.9v-1c2.6-1.7 3.4-4.5 3.4-8.3 0-3.2-1.2-5.3-3.7-5.6z"
+        fill="#1f3fd1"
+        stroke="none"
+      />
+    </svg>
   )
 }
 
@@ -69,7 +101,7 @@ export function Favourites() {
       expanded: songOpen,
       panel: songMounted ? <SpotifyPlayer /> : null,
     },
-    { label: 'Favourite show', value: 'How I Met Your Mother' },
+    { label: 'Favourite show', value: 'How I Met Your Mother', icon: <FrenchHorn /> },
     { label: 'Favourite movie', value: 'Cars 2' },
     { label: 'Hometown', value: 'Kincardine' },
   ]
@@ -103,7 +135,10 @@ export function Favourites() {
             ) : (
               <div className={ROW}>
                 <span className={LABEL}>{row.label}</span>
-                <span className={VALUE}>{row.value}</span>
+                <span className={`flex items-baseline gap-2 ${VALUE}`}>
+                  {row.value}
+                  {row.icon}
+                </span>
               </div>
             )}
             {row.panel !== undefined && (
